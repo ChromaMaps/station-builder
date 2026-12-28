@@ -54,9 +54,9 @@ const names = (list, pitch, across, x, y, z, size = .05) => decal(across ? pitch
 let glowTex;
 const light = (name, r, x, y, z, color = 0x3dff86) => {
   glowTex ??= canvasTex(64, 64, (g, W, H) => { const a = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2); a.addColorStop(0, 'rgba(255,255,255,1)'); a.addColorStop(.3, 'rgba(255,255,255,.45)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, 0, W, H); });
-  const c = new THREE.Color(color), m = cyl(r, .02, new THREE.MeshBasicMaterial(), x, y, z, 'z', 12), glow = new THREE.Mesh(new THREE.PlaneGeometry(r * 11, r * 11), new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const c = new THREE.Color(color), m = cyl(r, .02, new THREE.MeshBasicMaterial(), x, y, z, 'z', 12), glow = new THREE.Mesh(new THREE.PlaneGeometry(r * 5, r * 5), new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.position.z = .03; glow.userData.noEdge = true; m.castShadow = false; m.add(glow);
-  m.userData.light = name; m.userData.set = v => { m.material.color.copy(c).multiplyScalar(.2 + .8 * v); glow.material.opacity = v * .85; glow.visible = v > 0; }; m.userData.set(0); return m;
+  m.userData.light = name; m.userData.set = v => { m.material.color.copy(c).multiplyScalar(.2 + .8 * v); glow.material.opacity = v * .28; glow.visible = v > 0; }; m.userData.set(0); return m;
 };
 export const makers = {
   cr6(name = 'CR6') {
@@ -67,6 +67,26 @@ export const makers = {
     g.add(light('logger.run', .03, .92, .02, .508));
     g.add(decal(1.35, .4, words([[name, name.length > 4 ? .42 : .62, .4], ['DATALOGGER', .2, .84]], '#e9ecec'), -.28, .05, .508));
     g.add(names(['C1', 'C2', 'G', 'SW1', 'G', '+', '\u2212', 'SW2', 'G', ''], .108, true, -.42, -.205, .506, .046)); return g;
+  },
+  // A logger for the builder. rows comes from layout.js, so names and wires always agree
+  logger(name, rows, w, half, antenna) {
+    const g = new THREE.Group(), h = half * 2, n = rows.bottom.length, x0 = -w / 2 + .17, mid = k => x0 + (k - 1) * .054, short = t => t.replace('COM3 ', '').replace('SW12-1', 'SW1').replace(/^G\d$/, 'G').replace(/^GS\d$/, '\u23DA').replace('-', '\u2212');
+    g.add(box(w, h, .34, mats.black, 0, 0, .2, .08), box(w - .2, h * .42, .14, mats.dark, 0, 0, .41, .05));
+    g.add(at(terminals(n, .108, mats.green), mid(n), -half + .18, .34)); g.add(names(rows.bottom.map(short), .108, true, mid(n), -half + .4, .506, .042));
+    const t = rows.top.length; g.add(at(terminals(t || Math.floor((w - .3) / .108), .108, mats.green), mid(t || Math.floor((w - .3) / .108)), half - .18, .34)); if (t) g.add(names(rows.top.map(short), .108, true, mid(t), half - .4, .506, .042));
+    g.add(box(.26, .24, .14, mats.steel, rows.rs, -half + .16, .42, .02)); if (rows.cs) g.add(box(.38, .2, .12, mats.dark, rows.cs, -half + .16, .42, .03));
+    if (antenna) g.add(cyl(.05, .2, mats.brass, rows.ant[0], half + .06, .3)); g.add(light('logger.run', .028, w / 2 - .16, .0, .488), decal(w * .7, .3, words([[name, name.length > 9 && w < 2 ? .4 : name.length > 6 ? .5 : .72, .5]], '#e9ecec'), -w * .14, 0, .484)); return g;
+  },
+  saa5() {
+    const g = new THREE.Group(), v = { vertical: true, height: .18, depth: .14 };
+    g.add(box(.5, 1.9, .8, mats.black, 0, 0, .42, .02), box(.4, .16, .04, mats.black, 0, 1.0, .05, .01), box(.4, .16, .04, mats.black, 0, -1.0, .05, .01), at(terminals(4, .075, mats.green, v), 0, .6275, .82));
+    for (let i = 0; i < 5; i++) g.add(at(terminals(5, .045, mats.green, v), 0, .31 - i * .28, .82), decal(.1, .1, words([[String(i + 1), .8, .5]], '#f0f0ec', 'center'), .17, .31 - i * .28, .826, 500));
+    g.add(decal(.48, .12, words([['SAA232-5', .74, .52]], '#f3f3f0', 'center'), 0, .86, .826, 480), names(['12V', 'G', 'TX', 'RX'], .075, false, .17, .6275, .826, .042), light('saa232.data', .024, -.18, -.89, .83)); return g;
+  },
+  mux() {
+    const g = new THREE.Group(); g.add(box(.54, 2.36, .56, mats.black, 0, 0, .3, .02), box(.5, .12, .14, mats.green, 0, .98, .64, .01));
+    for (let c = 0; c < 2; c++) for (let i = 0; i < 8; i++) g.add(at(terminals(5, .036, mats.green, { vertical: true, height: .15, depth: .12 }), c ? .17 : -.17, .72 - i * .225 - .072, .59));
+    const n = decal(.7, .13, words([['AM16/32B', .78, .52]], '#f3f3f0', 'center'), 0, -.1, .586, 420); n.rotation.z = -Math.PI / 2; g.add(n, names(['12V', 'G', 'CLK', 'RES', 'H', 'L', 'H', 'L'], .06, true, 0, .86, .586, .03)); return g;
   },
   cr310(name = 'CR310') {
     const g = new THREE.Group();
@@ -175,16 +195,16 @@ const wireSets = {
   ]
 };
 
-export function buildStation() {
+export function buildStation({ glands = [-1.85, -1.53, 2.12], humidity = [-.68, -2.0] } = {}) {
   const root = new THREE.Group(), cabinet = new THREE.Group(), door = new THREE.Group(), field = new THREE.Group(), wireGroup = new THREE.Group();
   root.add(cabinet, field); 
   // Shell
   cabinet.add(box(5.1, 6.3, .12, mats.shell, 0, 0, -.12), box(4.6, 5.8, .05, mats.plate, 0, 0, 0, .02));
   cabinet.add(box(.12, 6.3, 2.4, mats.shell, -2.5, 0, 1.05), box(.12, 6.3, 2.4, mats.shell, 2.5, 0, 1.05), box(5.1, .12, 2.4, mats.shell, 0, 3.1, 1.05), box(5.1, .12, 2.4, mats.shell, 0, -3.1, 1.05), box(5.5, .1, 2.7, mats.shell, 0, 3.2, 1.15));
   [[-2.1, 2.7], [2.1, 2.7], [-2.1, -2.7], [2.1, -2.7]].forEach(([x, y]) => cabinet.add(cyl(.09, .06, mats.steel, x, y, .05, 'z', 12)));
-  [-1.85, -1.53, 2.12].forEach(x => cabinet.add(cyl(.17, .16, mats.rubber, x, -3.0, .75, 'y', 8), cyl(.17, .3, mats.rubber, x, -3.3, .75, 'y', 8)));
+  glands.forEach(x => cabinet.add(cyl(.17, .16, mats.rubber, x, -3.0, .75, 'y', 8), cyl(.17, .3, mats.rubber, x, -3.3, .75, 'y', 8)));
 
-  cabinet.add(decal(.42, .8, (g, w, h) => { g.fillStyle = '#222'; g.textAlign = 'center'; g.font = `600 ${h * .085}px Arial`; g.fillText('HUMIDITY', w / 2, h * .12); [.32, .58, .84].forEach((y, i) => { g.fillStyle = '#3f8fd0'; g.beginPath(); g.arc(w / 2, h * y, h * .095, 0, 7); g.fill(); g.fillStyle = '#123'; g.fillText([50, 40, 30][i], w / 2, h * (y + .03)); }); }, -.68, -2.0, .035, 300, '#f7f5ea'));
+  cabinet.add(decal(.42, .8, (g, w, h) => { g.fillStyle = '#222'; g.textAlign = 'center'; g.font = `600 ${h * .085}px Arial`; g.fillText('HUMIDITY', w / 2, h * .12); [.32, .58, .84].forEach((y, i) => { g.fillStyle = '#3f8fd0'; g.beginPath(); g.arc(w / 2, h * y, h * .095, 0, 7); g.fill(); g.fillStyle = '#123'; g.fillText([50, 40, 30][i], w / 2, h * (y + .03)); }); }, ...humidity, .035, 300, '#f7f5ea'));
   // Door, hinged on the left
   door.position.set(-2.5, 0, 2.32); cabinet.add(door);
   door.add(box(5.12, 6.32, .16, mats.shell, 2.5, 0, .08, .07), box(4.8, 6.0, .1, mats.rubber, 2.5, 0, -.03, .04), box(4.62, 5.82, .12, mats.shell, 2.5, 0, -.04, .04));

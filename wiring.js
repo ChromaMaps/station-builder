@@ -14,7 +14,7 @@ export const terminals = {
   ...group('rail', { '12V-1 top': [-.05, -.11, .5], '12V-1 bottom': [-.05, -.59, .5], '12V-2 top': [.075, -.11, .5], 'F1 top': [.215, -.06, .5], 'F1 bottom': [.215, -.64, .5], 'F2 top': [.355, -.06, .5], 'F2 bottom': [.355, -.64, .5] }),
   ...group('battery', { '+': [.17, -1.04, 1.05], '-': [1.53, -1.04, 1.05] }),
   ...group('radio', { 'CSIO in': [.53, 1.49, .42], 'CSIO out': [.61, 1.49, .42], ANT: [.55, 2.38, .16] }),
-  ...group('cell205', { CSIO: [1.34, 1.49, 1.0], ANT: [1.4, 2.63, .5], '12V': [1.35, 1.21, .4], G: [1.27, 1.21, .4] }),
+  ...group('cell205', { CSIO: [1.34, 1.49, 1.0], ANT: [1.4, 2.63, .5] }),
   ...group('gland', { SAAV: [-1.85, -3.2, .75], VWP: [-1.53, -3.2, .75], right: [2.12, -3.2, .75] })
 };
 const RED = 0xc5221f, BLK = 0x1b1c1e, GRN = 0x2b8f4c, WHT = 0xf1f1ec, BLU = 0x2b62b5, CLR = 0xbfc8cb, CREAM = 0xe9e2cf, GRY = 0x767d82, VWP = 0xb8262a;
@@ -56,11 +56,9 @@ add('rail.F1 bottom', 'rail.12V-1 bottom', RED, .017, [[.215, -.72, .5], [-.05, 
 add('rail.12V-2 top', 'logger.BAT+', RED, .017, [[.075, .46, .5], [.075, .46, .2], [-.37, .46, .2], [-.37, 1.15, .2], ...up(lx('BAT+'), 1.15)]);
 add('charger.G', 'logger.BAT-', BLK, .017, [[1.55, .386, .86], [1.25, .386, .86], [1.25, .386, .2], [1.25, .51, .2], [-.32, .51, .2], [-.32, 1.2, .2], ...up(lx('BAT-'), 1.2)]);
 
-// Radio, then modem, on the CS I/O cable. Modem power is switched by the logger.
+// Radio, then modem, on the CS I/O cable. The CS I/O cable also powers the modem.
 add('radio.CSIO in', 'logger.CSIO', BLK, cable, [[.53, 1.49, .6], [.53, 1.4, .6], [-.16, 1.4, .6], [-.16, 1.4, .56]]);
 add('radio.CSIO out', 'cell205.CSIO', BLK, cable, [[.61, 1.49, .62], [.94, 1.49, .62], [.94, 1.49, 1.16], [1.34, 1.49, 1.16]], 'cell205');
-add('cell205.12V', 'logger.SW2', RED, thin, [[1.35, 1.08, .4], [1.35, 1.08, .15], [1.02, 1.08, .15], [1.02, 1.27, .15], ...up(lx('SW2'), 1.27, .15)]);
-add('cell205.G', 'logger.G3', BLK, thin, [[1.27, 1.125, .4], [1.27, 1.125, .15], [1.065, 1.125, .15], [1.065, 1.315, .15], ...up(lx('G3'), 1.315, .15)]);
 // Antenna leads, down the right edge and inside the backplate
 wires.push({ from: 'cell205.ANT', to: 'gland.right', color: BLK, r: .021, need: 'cell205', path: [T['cell205.ANT'], [1.4, 2.7, .5], [2.1, 2.7, .5], [2.1, 2.7, .1], [2.1, -2.72, .1], [2.12, -2.72, .75], [2.12, -3.2, .75]] });
 wires.push({ from: 'radio.ANT', to: 'gland.right', color: BLK, r: .021, need: 'radio', path: [T['radio.ANT'], [.55, 2.48, .16], [.55, 2.48, .05], [2.16, 2.48, .05], [2.16, -2.72, .1], [2.19, -2.72, .75], [2.19, -3.2, .75]] });

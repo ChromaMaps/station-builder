@@ -1,0 +1,58 @@
+// Writes the CRBasic program. SAAV code comes from Measurand's File Generator, which leaves USER blocks for added code.
+// This file fills those blocks. The person's file is read in the browser and never sent anywhere.
+const pad = (n, t) => t.split('\n').map(l => l ? ' '.repeat(n) + l : l).join('\n');
+export function blocks(p, every = 6) {
+  const b = { constants: '', variables: '', tables: '', subs: '', init: '', scan: '' }, n = p.vwps, L = p.L, sw = p.logger === 'cr310' ? s => `SW12(${s})` : s => `SW12(SW12_1,${s})`;
+  if (n) {
+    b.constants += `Const VWP_COUNT = ${n}\n'Steinhart-Hart values for a 3K thermistor. Check your VWP sheet.\nConst THERM_A = 1.40503E-3\nConst THERM_B = 2.36939E-4\nConst THERM_C = 1.01266E-7\n`;
+    b.variables += `'VWP_Raw: frequency, amplitude, signal to noise, noise frequency, decay, ${p.via === 'direct' ? 'temperature' : 'thermistor ohms'}\nPublic VWP_Raw(VWP_COUNT,6)\nPublic VWP_BUnits(VWP_COUNT), VWP_TempC(VWP_COUNT), VWP_kPa(VWP_COUNT)\nPublic VWP_CF(VWP_COUNT), VWP_B0(VWP_COUNT), VWP_TK(VWP_COUNT), VWP_T0(VWP_COUNT)\nPublic Station_Batt\n${p.via === 'avw200' ? `Public VWP_Result${n === 2 ? '(2)' : ''}\nDim VWP_LnR\n` : ''}Dim VWP_n\nUnits VWP_kPa = kPa\nUnits VWP_TempC = DegC\nUnits Station_Batt = V\n`;
+    b.tables += `DataTable(VWP,True,-1)\n  Sample(1,Station_Batt,FP2)\n  Sample(VWP_COUNT,VWP_kPa(),IEEE4)\n  Sample(VWP_COUNT,VWP_BUnits(),IEEE4)\n  Sample(VWP_COUNT,VWP_TempC(),IEEE4)\nEndTable\n`;
+    b.init += `'Calibration, from each VWP sheet: factor, zero B units, thermal factor, zero temperature.\n'kPa stays at 0 until you fill these in.\n` + Array.from({ length: n }, (_, i) => `VWP_CF(${i + 1}) = 0 : VWP_B0(${i + 1}) = 0 : VWP_TK(${i + 1}) = 0 : VWP_T0(${i + 1}) = 0`).join('\n') + '\n';
+    let read = '';
+    if (p.via === 'direct' && !p.muxes) read = `VibratingWire(VWP_Raw(1,1),VWP_COUNT,U1,1500,3500,1,0.01,"",60,THERM_A,THERM_B,THERM_C)\n`;
+    else if (p.via === 'direct') for (let m = 1; m <= p.muxes; m++) {
+      const res = m > 1 ? 'U11' : 'U2', from = 16 * m - 15, to = Math.min(16 * m, n);
+      read += `'Multiplexer ${m}: VWP ${from} to ${to}\nPortSet(${res},1)\nDelay(0,150,mSec)\nFor VWP_n = ${from} To ${to}\n  PulsePort(U1,10000)\n  Delay(0,20,mSec)\n  VibratingWire(VWP_Raw(VWP_n,1),1,U${4 * m - 1},1500,3500,1,0.01,"",60,THERM_A,THERM_B,THERM_C)\nNext VWP_n\nPortSet(${res},0)\n`;
+    } else {
+      b.init += `'Power the AVW200, and let the logger talk to it without PakBus encryption\n${sw(1)}\nEncryptExempt(200,200)\nSerialOpen(ComRS232,38400,4,0,10000)\n`;
+      const call = (res, ch, i, reps) => `AVW200(${res},ComRS232,0,200,VWP_Raw(${i},1),${ch},1,${reps},1500,3500,1,_60Hz,1,0)\n`;
+      read = p.muxes ? call('VWP_Result', 1, 1, 'VWP_COUNT') : n === 2 ? call('VWP_Result(1)', 1, 1, 1) + call('VWP_Result(2)', 2, 2, 1) : call('VWP_Result', 1, 1, 1);
+    }
+    const temp = p.via === 'direct' ? `  VWP_TempC(VWP_n) = VWP_Raw(VWP_n,6)\n` : `  VWP_LnR = LN(VWP_Raw(VWP_n,6))\n  VWP_TempC(VWP_n) = 1/(THERM_A+THERM_B*VWP_LnR+THERM_C*VWP_LnR^3)-273.15\n`;
+    b.scan += `Battery(Station_Batt)\n${read}For VWP_n = 1 To VWP_COUNT\n  VWP_BUnits(VWP_n) = VWP_Raw(VWP_n,1)^2/1000\n${temp}  VWP_kPa(VWP_n) = VWP_CF(VWP_n)*(VWP_B0(VWP_n)-VWP_BUnits(VWP_n))-VWP_TK(VWP_n)*(VWP_T0(VWP_n)-VWP_TempC(VWP_n))\nNext VWP_n\nCallTable VWP\n`;
+  }
+  if (p.sdi) {
+    b.variables += `'CH201 charger\nPublic CH201(9)\nAlias CH201(1) = Charger_BattV\nAlias CH201(2) = Charger_BattA\nAlias CH201(3) = Charger_LoadA\nAlias CH201(4) = Charger_In1V\nAlias CH201(5) = Charger_In2V\nAlias CH201(6) = Charger_TempC\nAlias CH201(7) = Charger_State\nAlias CH201(8) = Charger_Source\nAlias CH201(9) = Charger_CheckBatt\n`;
+    b.tables += `DataTable(CHARGER,True,-1)\n  Sample(9,CH201(),FP2)\nEndTable\n`;
+    b.scan += `'CH201 TX goes to ${p.sdi}\nSDI12Recorder(CH201(),${p.sdi},0,"MC!",1,0)\nCallTable CHARGER\n`;
+  }
+  return b;
+}
+const head = (p, every) => `'${p.model} station: ${[p.saavs && `${p.saavs} SAAV`, p.vwps && `${p.vwps} VWP`].filter(Boolean).join(', ') || 'charger readings only'}. Written by StationPartPicker.\n'Check it in CRBasic Editor before it goes on a logger.\n`;
+// A whole program, for a station with no SAAV
+export function program(p, every = 6) {
+  const b = blocks(p, every);
+  return `${head(p, every)}SequentialMode\n\n${b.constants}\n${b.variables}\n${b.tables}\nBeginProg\n${pad(2, b.init)}  Scan(${every},Hr,0,0)\n${pad(4, b.scan)}  NextScan\nEndProg\n`.replace(/\n{3,}/g, '\n\n');
+}
+const MARK = { constants: 'USER declared Constants', variables: 'USER declared Variables', tables: 'USER declared Data Tables', init: 'USER program initializations', scan: 'USER program code to execute in Main Scan Loop' };
+// Puts the blocks into a File Generator program. Returns { text, errors, warnings }
+export function merge(source, p, every = 6) {
+  const b = blocks(p, every), nl = source.includes('\r\n') ? '\r\n' : '\n', lines = source.split(/\r?\n/), errors = [], warnings = [];
+  if (!/Measurand/i.test(source)) errors.push('This does not look like a File Generator program.');
+  const num = re => +(source.match(re)?.[1] ?? NaN), count = num(/^\s*Const NUM_SAAS\s*=\s*(\d+)/mi), port = num(/^\s*Const SAA1_COM_PORT\s*=\s*(\d+)/mi);
+  if (count && count !== p.saavs) warnings.push(`This file has ${count} SAAV${count > 1 ? 's' : ''}. Your station has ${p.saavs}.`);
+  if (port && port !== p.L.saaPort) warnings.push(`This file reads the SAAV on another port. Pick ${p.L.port} for a ${p.L.name} in the File Generator.`);
+  const box = num(/^\s*Const SAA1_232_5_PORT\s*=\s*(\d+)/mi); if (box === 0 && p.saavs > 1) warnings.push('This file does not use an SAA232-5.');
+  for (const [k, mark] of Object.entries(MARK)) {
+    if (!b[k]) continue; const i = lines.findIndex(l => l.trim() === "' " + mark), s = i < 0 ? -1 : lines.findIndex((l, j) => j > i && /> START </.test(l)), e = s < 0 ? -1 : lines.findIndex((l, j) => j > s && /> END </.test(l));
+    if (e < 0) { errors.push(`The "${mark}" block is missing.`); continue; }
+    if (lines.slice(s + 1, e).some(l => l.trim())) warnings.push(`"${mark}" already had code. The new code goes after it.`);
+    const ind = lines[s].match(/^\s*/)[0]; lines.splice(e, 0, ...b[k].trimEnd().split('\n').map(l => ind + l));
+  }
+  return { text: errors.length ? '' : lines.join(nl), errors, warnings };
+}
+// What to show when the station has a SAAV and no file has been added yet
+export function addOns(p, every = 6) {
+  const b = blocks(p, every), t = Object.entries(MARK).filter(([k]) => b[k]).map(([k, m]) => `'===== Goes in "${m}" =====\n${b[k]}`).join('\n');
+  return head(p, every) + `'The SAAV part comes from Measurand's File Generator. Add that file above and this code goes in for you.\n\n` + t;
+}

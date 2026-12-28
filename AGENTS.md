@@ -11,7 +11,10 @@ When you finish, update the command center as `HANDOFF.md` describes. Never comm
 ## This app
 
 - The tool is called StationPartPicker. The repository is public.
-- Plain files, no build step. `index.html` is the landing page. The builder itself is not written yet.
-- `station.js` has the module shapes, `panel.js` the layout, `wiring.js` every wire and its terminals, `lights.js` when each status light blinks, `rules.js` the choice of modules, `info.js` the words and samples.
+- Plain files, no build step. `index.html` is the landing page. Its button opens `builder.js`.
+- Builder: `design.js` has the rules, connections, parts list and settings. `layout.js` places parts and routes wires. `crbasic.js` writes the code and fills Measurand's USER blocks. `builder.js` is the screen.
+- Landing page: `panel.js` is the layout, `wiring.js` every wire and its terminals, `info.js` the words and samples. Shared: `station.js` the shapes, `lights.js` when each light blinks.
+- After changing `crbasic.js`, compile a program for each logger in CRBasic Editor.
+- Do not commit Measurand's program or anyone's File Generator output.
 - Test the rules with `npm test`. For the page, run `npx serve`, open it, scroll to the end, and check a desktop and a phone width.
 - Station programs, Device Config exports and site photos stay out of this repository. They hold client names, coordinates and keys.

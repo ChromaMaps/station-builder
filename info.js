@@ -21,9 +21,8 @@ export function fillOutput(codeEl, setEl, copyBtn) {
   setEl.innerHTML = settings.map(([h, r]) => `<div><h3>${h}</h3><dl>${r.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`).join('');
   copyBtn.onclick = async () => { try { await navigator.clipboard.writeText(code); copyBtn.textContent = 'Copied'; } catch { copyBtn.textContent = 'Select the code to copy'; } setTimeout(() => copyBtn.textContent = 'Copy code', 1800); };
 }
-export function draftNote() {
-  const n = document.getElementById('note'); let t;
-  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { n.hidden = false; clearTimeout(t); t = setTimeout(() => n.hidden = true, 3500); });
+export function openButtons() {
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => { if (self.__building) return; self.__building = true; try { (await import('./builder.js')).openBuilder(() => { self.__building = false; self.__wake?.(); }); } catch { self.__building = false; b.textContent = 'Could not open. Try again'; } });
 }
 
 // Drag to turn, with limits. Vertical swipes still scroll the page on a phone.
