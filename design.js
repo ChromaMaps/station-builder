@@ -92,5 +92,10 @@ export function settings(p) {
   else if (p.cell) s.push(['Modem', 'Logger, Cellular tab', [['APN', 'From your SIM provider']]]);
   s.push(['CH201', 'Device Config', [['Battery Capacity', 'From the battery label'], ['Battery Family', 'From the battery label']]]);
   s.push(['LoggerNet', 'Setup, Standard view', p.cell ? [['Root', 'IPPort'], ['Internet IP Address', 'Your SIM address, then :6785'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']] : p.radio ? [['Root', 'ComPort of the base radio'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']] : [['Root', 'ComPort of the USB cable'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']]]);
+  s.push(['First day check', 'LoggerNet, Connect screen', [
+    ...(p.saavs ? [['SERIAL_ERRORS, NUM_COM_ERRORS', 'Same number at each reading'], ['SAA_DIAGNOSTICS, SAATOP voltage', 'Not 0']] : []),
+    ...(p.vwps ? [['VWP_BUnits', 'A number, not NAN']] : []), ...(p.via === 'avw200' ? [['VWP_Result', '0 from the second reading on']] : []),
+    ['Station_Batt', 'Above 12 V'], ...(p.sdi ? [['Charger_State', '1, 2 or 3 in daylight']] : []), ...(p.cell ? [['Cell_Signal', 'A number, not NAN']] : [])
+  ]]);
   return s;
 }
