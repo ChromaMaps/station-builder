@@ -17,7 +17,7 @@ AVW200(Result,ComRS232,0,200,VW(2,1),2,1,1,1500,3500,1,_60Hz,1,0)
 For i = 1 To 2
   Bunits(i) = VW(i,1)^2 / 1000
 Next i`;
-export const settings = [['Device Config', [['Station name', 'STATION-01'], ['PakBus address', '101'], ['Encryption key', 'You type this in']]], ['Radio', [['Network ID', '4200'], ['Hop sequence', '3'], ['Neighbours allowed', '102 to 104']]], ['Modem and LoggerNet', [['APN', 'From your SIM provider'], ['PakBus/TCP port', '6785'], ['Collect data', 'Every 6 hours']]]];
+export const settings = [['Device Config', [['Station name', 'STATION-01'], ['PakBus address', '101']]], ['Radio', [['Network ID', '4200'], ['Hop sequence', '3'], ['Neighbours allowed', '102 to 104']]], ['Modem and LoggerNet', [['APN', 'From your SIM provider'], ['PakBus/TCP port', '6785'], ['Collect data', 'Every 6 hours']]]];
 export const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 export function fillOutput(codeEl, setEl, copyBtn) {
   codeEl.textContent = code;
