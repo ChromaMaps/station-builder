@@ -1,7 +1,7 @@
 // The builder's rules: which parts a station needs, how they connect, the settings and the parts list.
 // No 3D here, so tests can read it.
 // Sources: Campbell Scientific manuals and CRBasic help for the CR6, CR350, CR310, AVW200, AM16/32B, CH201, CELL205 and RF407.
-export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray' };
+export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray', depth: 29, stick: 1, serials: '' };
 export const LIMITS = { saavs: 5, vwps: 32 };
 const C = { WHT: 0xf1f1ec, GRN: 0x2b8f4c, RED: 0xc5221f, BLK: 0x1b1c1e, BLU: 0x2b62b5, CLR: 0xbfc8cb, CREAM: 0xe9e2cf, GRY: 0x767d82, VWP: 0xb8262a, ORG: 0xd9771e, YEL: 0xd9b400 };
 export const colorName = Object.fromEntries(Object.entries({ WHT: 'White', GRN: 'Green', RED: 'Red', BLK: 'Black', BLU: 'Blue', CLR: 'Clear', CREAM: 'Cable', GRY: 'Cable', ORG: 'Orange', YEL: 'Yellow' }).map(([k, v]) => [C[k], v]));
@@ -74,7 +74,7 @@ export const partText = p => ({
 
 export function shopping(p) {
   const r = [], a = (qty, name, by, note = '') => r.push({ qty, name, by, note }), CS = 'Campbell Scientific';
-  a(1, p.model + ' logger', CS); if (p.saa) a(1, p.saa, 'Measurand', 'SAAV interface');
+  a(1, p.model + ' logger', CS); if (p.saa) { a(1, p.saa, 'Measurand', 'SAAV interface'); a(p.saavs, p.segs ? `SAAV, ${p.segs} segments` : 'SAAV', 'Measurand', '0.5 m segments'); }
   if (p.via === 'avw200') { a(1, 'AVW200', CS); a(1, 'Null modem cable', CS, 'AVW200 to logger'); if (!p.small) a(1, 'RJ45 to DB9 cable (31056)', CS, 'For the CR6 RS-232/CPI port'); }
   if (p.muxes) { a(p.muxes, 'AM16/32B multiplexer', CS, 'Set to 4x16'); a(2 * p.muxes, 'CABLE4CBL cable', CS, 'Multiplexer signal, and power with control'); }
   if (p.modem) { a(1, 'CELL205', CS); a(1, 'SC12 cable', CS, 'Modem to logger CS I/O'); }
@@ -94,7 +94,7 @@ export function settings(p) {
   s.push(['LoggerNet', 'Setup, Standard view', p.cell ? [['Root', 'IPPort'], ['Internet IP Address', 'Your SIM address, then :6785'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']] : p.radio ? [['Root', 'ComPort of the base radio'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']] : [['Root', 'ComPort of the USB cable'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']]]);
   s.push(['First day check', 'LoggerNet, Connect screen', [
     ...(p.saavs ? [['SERIAL_ERRORS, NUM_COM_ERRORS', 'Same number at each reading'], ['SAA_DIAGNOSTICS, SAATOP voltage', 'Not 0']] : []),
-    ...(p.vwps ? [['VWP_BUnits', 'A number, not NAN']] : []), ...(p.via === 'avw200' ? [['VWP_Result', '0 from the second reading on']] : []),
+    ...(p.vwps ? [['VWP_BUnits', 'A number, not NAN'], ['VWP_TempC', 'Close to ground temperature']] : []), ...(p.via === 'avw200' ? [['VWP_Result', '0 from the second reading on']] : []),
     ['Station_Batt', 'Above 12 V'], ...(p.sdi ? [['Charger_State', '1, 2 or 3 in daylight']] : []), ...(p.cell ? [['Cell_Signal', 'A number, not NAN']] : [])
   ]]);
   return s;

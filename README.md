@@ -4,7 +4,7 @@ Design a SAAV and VWP logger station in 3D.
 
 Choose the SAAVs, the VWPs and how data gets home. The builder picks the Campbell Scientific parts, wires them in 3D, and writes the parts list, wiring list, CRBasic code and settings.
 
-**SAAV code:** Measurand's File Generator writes it. Add that file in the Code panel and the station code goes into its USER blocks. The file is read in the browser and is not sent anywhere.
+**SAAV code:** type the borehole depth and stick-up, and paste the SAAV's segment serial numbers. The tool writes the whole program for one SAAV up to 100 m. The SAAV routines belong to Measurand and are not in this repository, so the public page asks for any existing SAAV station program once. It is read in the browser, cleaned of names and serial numbers, and not sent anywhere.
 
 **Try it:** https://chromamaps.github.io/station-builder/
 
