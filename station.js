@@ -50,13 +50,21 @@ const at = (o, x, y, z = 0) => (o.position.set(x, y, z), o);
 
 // Small terminal names. across: one per terminal along x. Otherwise stacked, top to bottom.
 const names = (list, pitch, across, x, y, z, size = .05) => decal(across ? pitch * list.length : .13, across ? .08 : pitch * list.length, (g, W, H) => { g.fillStyle = '#f0f0ec'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${size * 700}px Arial`; list.forEach((t, i) => across ? g.fillText(t, (i + .5) * W / list.length, H / 2) : g.fillText(t, W / 2, (i + .5) * H / list.length)); }, x, y, z, 700);
+// A status light with its own colour and glow, so lights.js can blink it. name is part.light
+let glowTex;
+const light = (name, r, x, y, z, color = 0x3dff86) => {
+  glowTex ??= canvasTex(64, 64, (g, W, H) => { const a = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2); a.addColorStop(0, 'rgba(255,255,255,1)'); a.addColorStop(.3, 'rgba(255,255,255,.45)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, 0, W, H); });
+  const c = new THREE.Color(color), m = cyl(r, .02, new THREE.MeshBasicMaterial(), x, y, z, 'z', 12), glow = new THREE.Mesh(new THREE.PlaneGeometry(r * 11, r * 11), new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.z = .03; glow.userData.noEdge = true; m.castShadow = false; m.add(glow);
+  m.userData.light = name; m.userData.set = v => { m.material.color.copy(c).multiplyScalar(.2 + .8 * v); glow.material.opacity = v * .85; glow.visible = v > 0; }; m.userData.set(0); return m;
+};
 export const makers = {
   cr6(name = 'CR6') {
     const g = new THREE.Group();
     g.add(box(2.25, 1.2, .34, mats.black, 0, 0, .2, .09), box(2.05, .5, .16, mats.dark, 0, 0, .42, .05));
     g.add(at(terminals(16, .108, mats.green), -.14, .42, .34), at(terminals(10, .108, mats.green), -.42, -.42, .34), at(terminals(4, .13, mats.green), .86, .43, .34));
     g.add(box(.3, .26, .14, mats.steel, .42, -.42, .42, .02), box(.42, .2, .12, mats.dark, .86, -.42, .42, .03), box(.18, .1, .06, mats.steel, .5, 0, .5, .01));
-    g.add(cyl(.028, .02, mats.led, .92, .02, .5, 'z', 12));
+    g.add(light('logger.run', .03, .92, .02, .508));
     g.add(decal(1.35, .4, words([[name, name.length > 4 ? .42 : .62, .4], ['DATALOGGER', .2, .84]], '#e9ecec'), -.28, .05, .508));
     g.add(names(['C1', 'C2', 'G', 'SW1', 'G', '+', '\u2212', 'SW2', 'G', ''], .108, true, -.42, -.205, .506, .046)); return g;
   },
@@ -73,7 +81,7 @@ export const makers = {
     const g = new THREE.Group(), v = { vertical: true, height: .17, depth: .1 };
     g.add(box(.56, 1.56, .7, mats.black, 0, 0, .4, .03), box(.74, 1.3, .04, mats.dark, 0, 0, .03, .01), cyl(.035, .03, mats.steel, .33, .5, .06, 'z', 12), cyl(.035, .03, mats.steel, .33, -.5, .06, 'z', 12));
     g.add(at(terminals(6, .088, mats.block, v), 0, .33, .72), at(terminals(4, .088, mats.block, v), 0, -.322, .72));
-    g.add(cyl(.018, .02, mats.led, -.12, -.09, .755, 'z', 12), cyl(.018, .02, mats.led, -.03, -.09, .755, 'z', 12), box(.12, .07, .02, mats.dark, .1, -.075, .755, .01), cyl(.016, .1, mats.steel, .1, -.075, .8, 'z', 10));
+    g.add(light('charger.charging', .02, -.12, -.09, .757), light('charger.check battery', .02, -.03, -.09, .757, 0xffa030), box(.12, .07, .02, mats.dark, .1, -.075, .755, .01), cyl(.016, .1, mats.steel, .1, -.075, .8, 'z', 10));
     g.add(box(.24, .13, .12, mats.white, -.02, -.64, .77, .01));
     g.add(decal(.5, .13, words([['CH201', .84, .52]], '#f3f3f0', 'center'), 0, .69, .756, 480), names(['TX', 'RX', 'G', 'G', '12V', '12V'], .088, false, .17, .33, .756, .046), names(['IN1', 'G', 'IN2', 'G'], .088, false, -.17, -.322, .756, .046), names(['BAT'], .088, false, .19, -.64, .756, .046)); return g;
   },
@@ -81,7 +89,7 @@ export const makers = {
     const g = new THREE.Group();
     g.add(box(.44, 1.3, .8, mats.black, 0, 0, .42, .02), box(.36, .2, .04, mats.black, 0, .74, .05, .01), box(.36, .2, .04, mats.black, 0, -.74, .05, .01), cyl(.05, .04, mats.steel, 0, .76, .08, 'z', 12), cyl(.05, .04, mats.steel, 0, -.76, .08, 'z', 12));
     g.add(at(terminals(5, .088, mats.green, { vertical: true, height: .2, depth: .14 }), .02, .16, .82), at(terminals(5, .088, mats.green, { vertical: true, height: .2, depth: .14 }), .02, -.36, .82));
-    g.add(decal(.42, .13, words([['SAA232', .78, .52]], '#f3f3f0', 'center'), 0, .53, .826, 480), cyl(.022, .02, mats.led, -.15, -.63, .83, 'z', 12)); g.add(names(['12V', 'G', 'TX', 'RX', ''], .088, false, .172, .16, .826, .046), names(['A', 'B', '12', 'G', 'S'], .088, false, .172, -.36, .826, .046)); return g;
+    g.add(decal(.42, .13, words([['SAA232', .78, .52]], '#f3f3f0', 'center'), 0, .53, .826, 480), light('saa232.data', .024, -.15, -.6, .83)); g.add(names(['12V', 'G', 'TX', 'RX', ''], .088, false, .172, .16, .826, .046), names(['A', 'B', '12', 'G', 'S'], .088, false, .172, -.36, .826, .046)); return g;
   },
   avw200() {
     const g = new THREE.Group();
@@ -89,7 +97,7 @@ export const makers = {
     g.add(at(terminals(14, .083, mats.green, { vertical: true, height: .22, depth: .15 }), -.06, .32, .94), at(terminals(2, .083, mats.green, { vertical: true, height: .2, depth: .15 }), -.06, -.8, .94));
     g.add(box(.22, .4, .16, mats.cream, -.06, -.5, 1.0, .03), cyl(.03, .03, mats.steel, -.06, -.36, 1.09, 'z', 10), cyl(.03, .03, mats.steel, -.06, -.64, 1.09, 'z', 10));
     const n = decal(.62, .15, words([['AVW200', .84, .52]], '#f3f3f0', 'center'), .17, .3, .946, 420); n.rotation.z = -Math.PI / 2; g.add(n);
-    g.add(cyl(.024, .02, mats.ledRed, -.14, -.95, .945, 'z', 12), cyl(.024, .02, mats.led, .02, -.95, .945, 'z', 12)); g.add(names(['\u23DA', '1V+', '1V\u2212', '1T+', '1T\u2212', '\u23DA', '2V+', '2V\u2212', '2T+', '2T\u2212', 'C1', 'C2', 'C3', 'G'], .083, false, -.215, .32, .945, .044), names(['12V', 'G'], .083, false, -.215, -.8, .945, .044)); return g;
+    g.add(light('avw200.measure', .026, -.14, -.95, .945, 0xff4a3d), light('avw200.power', .026, .02, -.95, .945)); g.add(names(['\u23DA', '1V+', '1V\u2212', '1T+', '1T\u2212', '\u23DA', '2V+', '2V\u2212', '2T+', '2T\u2212', 'C1', 'C2', 'C3', 'G'], .083, false, -.215, .32, .945, .044), names(['12V', 'G'], .083, false, -.215, -.8, .945, .044)); return g;
   },
   modem() {
     const g = new THREE.Group();
@@ -102,13 +110,13 @@ export const makers = {
     const g = new THREE.Group();
     g.add(box(.44, 1.35, .82, mats.black, 0, 0, .43, .06), box(.36, .16, .04, mats.black, 0, .74, .05, .01), box(.36, .16, .04, mats.black, 0, -.74, .05, .01));
     [.06, -.4].forEach(y => g.add(box(.2, .34, .1, mats.steel, .04, y, .87, .05), box(.12, .24, .12, mats.slot, .04, y, .87, .03), cyl(.026, .06, mats.steel, .04, y + .2, .88, 'z', 6), cyl(.026, .06, mats.steel, .04, y - .2, .88, 'z', 6)));
-    [.12, .02, -.08].forEach((x, i) => g.add(cyl(.022, .02, i ? mats.led : mats.grey, -.1, .38 + x, .845, 'z', 12))); g.add(box(.05, .1, .02, mats.steel, .1, .4, .845, .01));
+    ['power', 'signal', 'data'].forEach((n, i) => g.add(light('cell205.' + n, .024, -.1, .5 - i * .1, .847))); g.add(box(.05, .1, .02, mats.steel, .1, .4, .845, .01));
     g.add(decal(.4, .11, words([['CELL205', .84, .52]], '#f3f3f0', 'center'), 0, .57, .846, 480), cyl(.045, .12, mats.brass, .1, .72, .5), cyl(.045, .12, mats.brass, -.1, .72, .5)); return g;
   },
   radio() {
     const g = new THREE.Group();
     g.add(box(.5, .86, .28, mats.black, 0, 0, .16, .04), box(.3, .13, .1, mats.steel, 0, -.36, .3, .02), cyl(.05, .2, mats.brass, 0, .5, .16));
-    g.add(decal(.4, .2, words([['RF407', .5, .35], ['RADIO', .28, .78]], '#e4e7e7'), .02, .12, .302, 320), cyl(.022, .02, mats.led, .15, -.14, .3, 'z', 12)); return g;
+    g.add(decal(.4, .2, words([['RF407', .5, .35], ['RADIO', .28, .78]], '#e4e7e7'), .02, .12, .302, 320), light('radio.data', .024, .15, -.14, .304)); return g;
   },
   // Terminal blocks and fuse holders on a DIN rail: tan end stops, two grey 12 V blocks with a red link, two black fuse holders
   fuses() {

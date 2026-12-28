@@ -12,6 +12,6 @@ When you finish, update the command center as `HANDOFF.md` describes. Never comm
 
 - The tool is called StationPartPicker. The repository is public.
 - Plain files, no build step. `index.html` is the landing page. The builder itself is not written yet.
-- `station.js` has the module shapes, `panel.js` the layout, `wiring.js` every wire and its terminals, `rules.js` the choice of modules, `info.js` the words and samples.
+- `station.js` has the module shapes, `panel.js` the layout, `wiring.js` every wire and its terminals, `lights.js` when each status light blinks, `rules.js` the choice of modules, `info.js` the words and samples.
 - Test the rules with `npm test`. For the page, run `npx serve`, open it, scroll to the end, and check a desktop and a phone width.
 - Station programs, Device Config exports and site photos stay out of this repository. They hold client names, coordinates and keys.

@@ -27,9 +27,10 @@ import { THREE, buildStation, makers } from './station.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { plan } from './rules.js';
 import { place, buildPanel } from './panel.js';
+import { level } from './lights.js';
 import { partInfo, fillOutput, draftNote, calm, clamp, ease } from './info.js';
 const $ = s => document.querySelector(s); fillOutput($('#code'), $('#sets'), $('#copy')); draftNote();
-const r = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
+const r = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 200); scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .46;
 const sun = new THREE.DirectionalLight(0xffffff, 1.16); sun.position.set(-9, 12, 24); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, far: 60 }); sun.shadow.radius = 4; sun.shadow.normalBias = .025; scene.add(sun);
 
@@ -46,6 +47,13 @@ const tray = { cr6: [-4.0, 2.55, 1.15, .64], charger: [-1.75, 2.45, .3, .78], ra
 const slim = { cr6: [-1.6, 4.2], charger: [.35, 4.05], cell205: [1.25, 4.1], radio: [2.1, 4.1], saa232: [-2.4, 2.1], avw200: [-1.55, 1.85], fuses: [-.15, 2.5], battery: [1.5, 1.75] };
 let need = true, W, H, nar, cur = 0, last = -1; function size() { W = $('#stick').clientWidth; H = $('#stick').clientHeight; nar = innerWidth <= 800; r.setSize(W, H, false); cam.aspect = W / H; nar ? cam.setViewOffset(W, H, 0, H * .13, W, H) : cam.setViewOffset(W, H, -W * .1, 0, W, H); cam.updateProjectionMatrix(); need = true; } addEventListener('resize', size); size();
 const v = new THREE.Vector3(), says = [...document.querySelectorAll('.say')];
+// Status lights. They redraw the page only when one changes, and skip the shadows.
+const lights = []; for (const k in mods) mods[k].g.traverse(o => { if (o.userData.light) lights.push({ name: o.userData.light, set: o.userData.set, v: 0 }); });
+let wiredAt = null;
+function blink(now) {
+  if (cur < .84) wiredAt = null; else wiredAt ??= now; const t = self.__led ?? (wiredAt === null ? -1 : calm ? NaN : (now - wiredAt) / 1000); let changed = false;
+  for (const l of lights) { const v = Number.isNaN(t) ? +(l.name !== 'charger.check battery') : level(l.name, t); if (v !== l.v) { l.set(l.v = v); changed = true; } } return changed;
+}
 function draw(p) {
   const gather = ease(clamp((p - .5) / .2)), box = nar ? [0, -2.6] : [4.3, 0], sc = nar ? .85 : 1, bx = box[0] * (1 - gather) + (nar ? 0 : .2) * gather, by = box[1] * (1 - gather); st.cabinet.position.set(bx, by, 0); st.cabinet.scale.setScalar(sc);
   const near = ease(clamp((p - .5) / .3)), d = (nar ? Math.max(30, (21 - 3.6 * near) / cam.aspect) : Math.max(31, 52 / cam.aspect)) * (1 - near * (nar ? .16 : .31)), cy = nar ? .15 : .15 + .3 * near; cam.position.set(0, cy, d); cam.lookAt(0, cy, 0); cam.updateMatrixWorld();
@@ -55,5 +63,5 @@ function draw(p) {
   panel.update(q, ease(clamp((p - .64) / .2)), 1); const g = ease(clamp((p - .84) / .16)); st.cabinet.rotation.y = -.16 * g; st.cabinet.position.z = .55 * g; r.render(scene, cam);
   const n = p < .12 ? 0 : p < .58 ? 1 : p < .86 ? 2 : 3; if (n !== last) { says.forEach((e, i) => e.classList.toggle('on', i === n)); last = n; }
 }
-function frame() { const run = $('#run'), g = clamp(scrollY / (run.offsetHeight - H) * 1.03); if (cur !== g) { cur += (g - cur) * (calm ? 1 : .14); if (Math.abs(g - cur) < .0004) cur = g; need = true; } if (self.__t != null) cur = self.__t; if (need && run.getBoundingClientRect().bottom > 0) { need = false; draw(cur); } if (!self.__stop) requestAnimationFrame(frame); } self.__frame = () => { need = true; frame(); need = true; frame(); }; frame();
+function frame() { const run = $('#run'), g = clamp(scrollY / (run.offsetHeight - H) * 1.03); if (cur !== g) { cur += (g - cur) * (calm ? 1 : .14); if (Math.abs(g - cur) < .0004) cur = g; need = true; } if (self.__t != null) cur = self.__t; if (run.getBoundingClientRect().bottom > 0) { const lit = blink(performance.now()); if (need) { need = false; r.shadowMap.needsUpdate = true; draw(cur); } else if (lit) r.render(scene, cam); } if (!self.__stop) requestAnimationFrame(frame); } self.__frame = () => { need = true; frame(); need = true; frame(); }; frame();
 </script></body></html>
