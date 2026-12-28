@@ -59,6 +59,6 @@ add('charger.G', 'logger.BAT-', BLK, .017, [[1.55, .386, .86], [1.25, .386, .86]
 // Radio, then modem, on the CS I/O cable. The CS I/O cable also powers the modem.
 add('radio.CSIO in', 'logger.CSIO', BLK, cable, [[.53, 1.49, .6], [.53, 1.4, .6], [-.16, 1.4, .6], [-.16, 1.4, .56]]);
 add('radio.CSIO out', 'cell205.CSIO', BLK, cable, [[.61, 1.49, .62], [.94, 1.49, .62], [.94, 1.49, 1.16], [1.34, 1.49, 1.16]], 'cell205');
-// Antenna leads, down the right edge and inside the backplate
-wires.push({ from: 'cell205.ANT', to: 'gland.right', color: BLK, r: .021, need: 'cell205', path: [T['cell205.ANT'], [1.4, 2.7, .5], [2.1, 2.7, .5], [2.1, 2.7, .1], [2.1, -2.72, .1], [2.12, -2.72, .75], [2.12, -3.2, .75]] });
-wires.push({ from: 'radio.ANT', to: 'gland.right', color: BLK, r: .021, need: 'radio', path: [T['radio.ANT'], [.55, 2.48, .16], [.55, 2.48, .05], [2.16, 2.48, .05], [2.16, -2.72, .1], [2.19, -2.72, .75], [2.19, -3.2, .75]] });
+// Antenna leads: one pair along the top and down the right edge, one inside the other, clear of the corner bolt
+wires.push({ from: 'cell205.ANT', to: 'gland.right', color: BLK, r: .021, need: 'cell205', path: [T['cell205.ANT'], [1.4, 2.8, .5], [1.4, 2.8, .1], [2.2, 2.8, .1], [2.2, -2.72, .1], [2.13, -2.72, .75], [2.13, -3.2, .75]] });
+wires.push({ from: 'radio.ANT', to: 'gland.right', color: BLK, r: .021, need: 'radio', path: [T['radio.ANT'], [.55, 2.855, .16], [.55, 2.855, .1], [2.255, 2.855, .1], [2.255, -2.72, .1], [2.2, -2.72, .75], [2.2, -3.2, .75]] });
