@@ -23,6 +23,7 @@ export function blocks(p, every = 6) {
       read += `'No answer means no reading. Never store the last one again\n` + (p.muxes ? `For VWP_n = 1 To VWP_COUNT\n${pad(2, bad('VWP_Result', 'VWP_n'))}Next VWP_n\n` : n === 2 ? bad('VWP_Result(1)', 1) + bad('VWP_Result(2)', 2) : bad('VWP_Result', 1));
     }
     const temp = p.via === 'direct' ? `  VWP_TempC(VWP_n) = VWP_Raw(VWP_n,6)\n` : `  VWP_LnR = LN(VWP_Raw(VWP_n,6))\n  VWP_TempC(VWP_n) = 1/(THERM_A+THERM_B*VWP_LnR+THERM_C*VWP_LnR^3)-273.15\n`;
+    if (p.via === 'avw200') read += `SerialClose(ComRS232)\n`;
     b.scan += `${read}For VWP_n = 1 To VWP_COUNT\n  VWP_BUnits(VWP_n) = VWP_Raw(VWP_n,1)^2/1000\n${temp}  VWP_kPa(VWP_n) = VWP_CF(VWP_n)*(VWP_B0(VWP_n)-VWP_BUnits(VWP_n))-VWP_TK(VWP_n)*(VWP_T0(VWP_n)-VWP_TempC(VWP_n))\n  If VWP_CF(VWP_n) = 0 Then VWP_kPa(VWP_n) = NAN\nNext VWP_n\nCallTable VWP\n`;
   }
   // The station's own health, every 15 minutes, stored every hour

@@ -6,7 +6,13 @@ Choose the SAAVs, the VWPs and how data gets home. The builder picks the Campbel
 
 **SAAV code:** Measurand's File Generator writes it. Add that file in the Code panel and the station code goes into its USER blocks. The file is read in the browser and is not sent anywhere.
 
-**Checked:** CR350 and CR310 programs compile in CRBasic Editor. CR6 programs have not been compiled yet. Nothing has run on a logger.
+**Try it:** https://chromamaps.github.io/station-builder/
+
+**Power:** the Power panel sizes the battery and solar panel for an Alberta winter. `power.js` lists where each number comes from.
+
+**Save:** a station file and a field sheet to print. Both are made in the browser.
+
+**Checked:** CR6, CR350 and CR310 programs compile with Campbell Scientific's compilers. Nothing has run on a logger, so bench test before field use.
 
 The earth wiring is left out of the picture to keep it readable. A real station still needs it.
 

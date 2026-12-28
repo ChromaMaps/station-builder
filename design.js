@@ -1,7 +1,7 @@
 // The builder's rules: which parts a station needs, how they connect, the settings and the parts list.
 // No 3D here, so tests can read it.
 // Sources: Campbell Scientific manuals and CRBasic help for the CR6, CR350, CR310, AVW200, AM16/32B, CH201, CELL205 and RF407.
-export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6 };
+export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray' };
 export const LIMITS = { saavs: 5, vwps: 32 };
 const C = { WHT: 0xf1f1ec, GRN: 0x2b8f4c, RED: 0xc5221f, BLK: 0x1b1c1e, BLU: 0x2b62b5, CLR: 0xbfc8cb, CREAM: 0xe9e2cf, GRY: 0x767d82, VWP: 0xb8262a, ORG: 0xd9771e, YEL: 0xd9b400 };
 export const colorName = Object.fromEntries(Object.entries({ WHT: 'White', GRN: 'Green', RED: 'Red', BLK: 'Black', BLU: 'Blue', CLR: 'Clear', CREAM: 'Cable', GRY: 'Cable', ORG: 'Orange', YEL: 'Yellow' }).map(([k, v]) => [C[k], v]));
@@ -80,17 +80,17 @@ export function shopping(p) {
   if (p.modem) { a(1, 'CELL205', CS); a(1, 'SC12 cable', CS, 'Modem to logger CS I/O'); }
   if (p.cell) a(1, 'Cellular antenna', CS); if (p.radio) { a(1, '900 MHz antenna', CS); a(1, 'Antenna surge protector', CS); }
   a(1, 'CH201 charge controller', CS); a(1, 'Battery cable for the CH201', CS); a(1, 'Enclosure', CS, 'Measure the parts before you order');
-  a(1, '12 V sealed lead acid battery', 'Any'); a(1, 'Solar panel', 'Any', '15 to 50 V DC'); a(2, 'Fuse and holder', 'Any'); a(1, 'DIN rail and terminal blocks', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed');
+  a(p.pw?.bn || 1, `12 V sealed lead acid battery${p.pw ? `, ${p.pw.ah} Ah` : ''}`, 'Any', p.pw?.bn > 1 ? 'Same type and age, wired in parallel' : ''); a(p.pw?.sn || 1, `Solar panel${p.pw ? `, ${p.pw.w} W` : ''}`, 'Any', '15 to 50 V DC'); a(2, 'Fuse and holder', 'Any'); a(1, 'DIN rail and terminal blocks', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed');
   return r;
 }
 
 export function settings(p) {
-  const s = [['Logger', 'Device Config', [['Station Name', 'STATION-01'], ['PakBus Address', '101'], ['PakBus Encryption Key', 'Set your own']]]];
+  const s = [['Logger', 'Device Config', [['Station Name', p.name || 'STATION-01'], ['PakBus Address', '101'], ['PakBus Encryption Key', 'Set your own']]]];
   if (p.via === 'avw200') s.push(['AVW200', 'Device Config', [['PakBus Address', '200'], ['Baud Rate RS232', '38400 Fixed'], ...(p.muxes ? [['Multiplexer Type', 'AM16/32B Mux (low power)']] : [])]]);
   if (p.radio) s.push(['Radio', 'Logger, RF407 tab', [['Protocol', 'PakBus Aware'], ['Network ID', 'Same at every station'], ['RF Hop Sequence', 'Same at every station'], ['Power Mode', '1 Sec'], ['Retry Level', 'Low']]]);
   if (p.modem) s.push(['Modem', 'Logger, PPP tab', [['Config/Port Used', 'CS I/O SDC8'], ['Modem Dial String', 'Leave blank']]], ['CELL205', 'Device Config', [['APN', 'From your SIM provider']]]);
   else if (p.cell) s.push(['Modem', 'Logger, Cellular tab', [['APN', 'From your SIM provider']]]);
-  s.push(['CH201', 'Device Config', [['Battery Capacity', 'From the battery label'], ['Battery Family', 'From the battery label']]]);
+  s.push(['CH201', 'Device Config', [['Battery Capacity', p.pw ? `${p.pw.bn * p.pw.ah} Ah, or what the label says` : 'From the battery label'], ['Battery Family', 'From the battery label']]]);
   s.push(['LoggerNet', 'Setup, Standard view', p.cell ? [['Root', 'IPPort'], ['Internet IP Address', 'Your SIM address, then :6785'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']] : p.radio ? [['Root', 'ComPort of the base radio'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']] : [['Root', 'ComPort of the USB cable'], ['Then add', 'PakBusPort'], ['Then add', p.L.name + ' at PakBus Address 101']]]);
   s.push(['First day check', 'LoggerNet, Connect screen', [
     ...(p.saavs ? [['SERIAL_ERRORS, NUM_COM_ERRORS', 'Same number at each reading'], ['SAA_DIAGNOSTICS, SAATOP voltage', 'Not 0']] : []),

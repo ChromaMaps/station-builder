@@ -148,11 +148,11 @@ export const makers = {
     [.065, .205].forEach(x => g.add(box(.125, .72, .4, mats.black, x, 0, .29, .015), box(.075, .3, .1, mats.dark, x, .02, .52, .02), cyl(.028, .02, mats.steel, x, .29, .495, 'z', 10), cyl(.028, .02, mats.steel, x, -.29, .495, 'z', 10)));
     return g;
   },
-  battery() {
+  battery(label = '12 V  100 Ah') {
     const g = new THREE.Group();
     g.add(box(2.15, 1.42, 1.25, mats.blue, 0, -.08, .72, .06), box(2.19, .22, 1.29, mats.blueTop, 0, .7, .72, .05), box(2.23, .3, 1.33, mats.rubber, 0, -.02, .72, .04));
     g.add(cyl(.09, .12, mats.steel, -.8, .86, 1.05), cyl(.09, .12, mats.steel, .8, .86, 1.05), box(.26, .1, .26, mats.red, -.8, .94, 1.05, .03), box(.26, .1, .26, mats.black, .8, .94, 1.05, .03));
-    g.add(decal(1.5, .4, words([['12 V  100 Ah', .5, .36], ['SEALED LEAD ACID', .22, .8]], '#dfeaf1'), -.15, -.48, 1.352, 160)); return g;
+    g.add(decal(1.5, .4, words([[label, label.length > 13 ? .38 : .5, .36], ['SEALED LEAD ACID', .22, .8]], '#dfeaf1'), -.15, -.48, 1.352, 160)); return g;
   }
 };
 

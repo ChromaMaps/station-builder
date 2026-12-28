@@ -12,7 +12,8 @@ When you finish, update the command center as `HANDOFF.md` describes. Never comm
 
 - The tool is called StationPartPicker. The repository is public.
 - Plain files, no build step. `index.html` is the landing page. Its button opens `builder.js`.
-- Builder: `design.js` has the rules, connections, parts list and settings. `layout.js` places parts and routes wires. `crbasic.js` writes the code and fills Measurand's USER blocks. `builder.js` is the screen.
+- Builder: `design.js` has the rules, connections, parts list and settings. `layout.js` places parts and routes wires. `crbasic.js` writes the code and fills Measurand's USER blocks. `calibration.js` checks the VWP values. `power.js` sizes the battery and panel. `saved.js` reads and writes station files and the field sheet. `builder.js` is the screen.
+- `main` is live at https://chromamaps.github.io/station-builder/ through GitHub Pages.
 - Landing page: `panel.js` is the layout, `wiring.js` every wire and its terminals, `info.js` the words and samples. Shared: `station.js` the shapes, `lights.js` when each light blinks.
 - After changing `crbasic.js`, compile a program for each logger in CRBasic Editor.
 - Do not commit Measurand's program or anyone's File Generator output.
