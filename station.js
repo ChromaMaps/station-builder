@@ -68,12 +68,14 @@ export const makers = {
     g.add(decal(1.25, .34, words([[name, name.length > 11 ? .4 : .5, .4], ['DATALOGGER', .2, .84]], '#e9ecec'), -.26, 0, .478));
     return g;
   },
+  // CH201 as it stands on the backplate, terminals facing the door, battery plug down
   charger() {
-    const g = new THREE.Group();
-    g.add(box(.68, 1.45, .3, mats.black, 0, 0, .17, .04));
-    const fins = []; for (let i = 0; i < 9; i++) fins.push(new THREE.BoxGeometry(.05, 1.3, .2).translate(-.2 + i * .035 - .05, 0, .4));
-    g.add(mesh(mergeGeometries(fins), mats.dark), at(terminals(6, .19, mats.white, { vertical: true, height: .24 }), .2, .02, .3), cyl(.026, .02, mats.led, .2, .66, .33, 'z', 12));
-    const turned = new THREE.Group(); g.rotation.z = Math.PI; turned.add(g); return turned;
+    const g = new THREE.Group(), v = { vertical: true, height: .17, depth: .1 };
+    g.add(box(.56, 1.56, .7, mats.black, 0, 0, .4, .03), box(.74, 1.3, .04, mats.dark, 0, 0, .03, .01), cyl(.035, .03, mats.steel, .33, .5, .06, 'z', 12), cyl(.035, .03, mats.steel, .33, -.5, .06, 'z', 12));
+    g.add(at(terminals(6, .088, mats.block, v), 0, .33, .72), at(terminals(4, .088, mats.block, v), 0, -.322, .72));
+    g.add(cyl(.018, .02, mats.led, -.12, -.09, .755, 'z', 12), cyl(.018, .02, mats.led, -.03, -.09, .755, 'z', 12), box(.12, .07, .02, mats.dark, .1, -.075, .755, .01), cyl(.016, .1, mats.steel, .1, -.075, .8, 'z', 10));
+    g.add(box(.24, .13, .12, mats.white, -.02, -.64, .77, .01));
+    g.add(decal(.5, .13, words([['CH201', .84, .52]], '#f3f3f0', 'center'), 0, .69, .756, 480), names(['TX', 'RX', 'G', 'G', '12V', '12V'], .088, false, .17, .33, .756, .046), names(['IN1', 'G', 'IN2', 'G'], .088, false, -.17, -.322, .756, .046), names(['BAT'], .088, false, .19, -.64, .756, .046)); return g;
   },
   saa232() {
     const g = new THREE.Group();

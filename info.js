@@ -5,7 +5,7 @@ export const parts = {
   avw200: ['AVW200', 'Reads the piezometer and passes the reading to the logger. Two VWPs plug straight in.'],
   cell205: ['CELL205', 'Sends data home over 4G LTE. The logger can switch it off between calls to save power.'],
   radio: ['RF407 radio', 'Links nearby stations, so one modem can serve the whole slope.'],
-  charger: ['Charge controller', 'Takes solar power, charges the battery and feeds the logger.'],
+  charger: ['CH201 charger', 'Takes solar power, charges the battery and feeds the logger. A CH150 suits smaller solar panels.'],
   fuses: ['Terminals and fuses', 'The grey blocks share out 12 V. The black ones hold the fuses.'],
   battery: ['12 V battery', 'Carries the station through dark weeks.']
 };

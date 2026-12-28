@@ -1,1 +1,1 @@
-{ "name": "station-builder", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{ "name": "station-part-picker", "private": true, "type": "module", "scripts": { "test": "node --test" } }
