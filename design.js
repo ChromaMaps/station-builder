@@ -1,7 +1,7 @@
 // The builder's rules: which parts a station needs, how they connect, the settings and the parts list.
 // No 3D here, so tests can read it.
 // Sources: Campbell Scientific manuals and CRBasic help for the CR6, CR350, CR310, AVW200, AM16/32B, CH201, CELL205 and RF407.
-export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray', depth: 29, stick: 1, serials: '' };
+export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray', depth: 29, stick: 1, serials: '', ant: 'omni', panel: 'auto' };
 export const LIMITS = { saavs: 5, vwps: 32 };
 const C = { WHT: 0xf1f1ec, GRN: 0x2b8f4c, RED: 0xc5221f, BLK: 0x1b1c1e, BLU: 0x2b62b5, CLR: 0xbfc8cb, CREAM: 0xe9e2cf, GRY: 0x767d82, VWP: 0xb8262a, ORG: 0xd9771e, YEL: 0xd9b400 };
 export const colorName = Object.fromEntries(Object.entries({ WHT: 'White', GRN: 'Green', RED: 'Red', BLK: 'Black', BLU: 'Blue', CLR: 'Clear', CREAM: 'Cable', GRY: 'Cable', ORG: 'Orange', YEL: 'Yellow' }).map(([k, v]) => [C[k], v]));
@@ -69,7 +69,10 @@ export const partText = p => ({
   avw: ['AVW200', 'Plucks each VWP wire, measures its note and sends the result to the logger.'],
   mux1: ['AM16/32B', 'A switchboard. It connects one VWP at a time. Set its switch to 4x16.'], mux2: ['AM16/32B', 'The second switchboard, for VWPs 17 and up. Set its switch to 4x16.'],
   modem: ['CELL205', 'Sends data home over 4G LTE.'], charger: ['CH201', 'Takes solar power, charges the battery and feeds the station.'],
-  rail: ['Terminals and fuses', 'Grey blocks share out 12 V. Black ones hold the fuses.'], battery: ['12 V battery', 'Sealed lead acid. The CH201 does not suit lithium.']
+  rail: ['Terminals and fuses', 'Grey blocks share out 12 V. Black ones hold the fuses.'], battery: ['12 V battery', 'Sealed lead acid. The CH201 does not suit lithium.'],
+  panel: ['Solar panel', 'Face it south and tilt it 60° or more. Snow slides off and it catches the low winter sun.'], casing: ['Borehole casing', 'The SAAV goes down here. The stick-up is drawn to size.'],
+  antR: p.ant === 'yagi' ? ['Yagi antenna', 'Reaches further, one way only. Point it at the other station.'] : ['Omni antenna', 'Talks in every direction. Good for a station that several others report to.'],
+  antC: p.ant === 'yagi' && !p.radio ? ['Yagi antenna', 'For weak signal. Point it at the cell tower.'] : ['Omni antenna', 'Finds the cell tower from any direction.']
 });
 
 export function shopping(p) {
@@ -78,9 +81,11 @@ export function shopping(p) {
   if (p.via === 'avw200') { a(1, 'AVW200', CS); a(1, 'Null modem cable', CS, 'AVW200 to logger'); if (!p.small) a(1, 'RJ45 to DB9 cable (31056)', CS, 'For the CR6 RS-232/CPI port'); }
   if (p.muxes) { a(p.muxes, 'AM16/32B multiplexer', CS, 'Set to 4x16'); a(2 * p.muxes, 'CABLE4CBL cable', CS, 'Multiplexer signal, and power with control'); }
   if (p.modem) { a(1, 'CELL205', CS); a(1, 'SC12 cable', CS, 'Modem to logger CS I/O'); }
-  if (p.cell) a(1, 'Cellular antenna', CS); if (p.radio) { a(1, '900 MHz antenna', CS); a(1, 'Antenna surge protector', CS); }
+  const far = p.ant === 'yagi'; // with a radio and a modem, the Yagi is for the radio
+  if (p.cell) { far && !p.radio ? a(1, 'Modem antenna, Yagi (31128)', CS, 'Point it at the cell tower') : a(1, 'Modem antenna, omni (32262)', CS, 'Works in every direction'); a(1, 'COAXSMA antenna cable', CS); }
+  if (p.radio) { far ? a(1, 'Radio antenna, Yagi (14201)', CS, 'Point it at the other station') : a(1, 'Radio antenna, omni (14221)', CS, 'Works in every direction'); a(1, 'COAXNTN antenna cable', CS); a(1, 'Antenna surge protector', CS); }
   a(1, 'CH201 charge controller', CS); a(1, 'Battery cable for the CH201', CS); a(1, 'Enclosure', CS, 'Measure the parts before you order');
-  a(p.pw?.bn || 1, `12 V sealed lead acid battery${p.pw ? `, ${p.pw.ah} Ah` : ''}`, 'Any', p.pw?.bn > 1 ? 'Same type and age, wired in parallel' : ''); a(p.pw?.sn || 1, `Solar panel${p.pw ? `, ${p.pw.w} W` : ''}`, 'Any', '15 to 50 V DC'); a(2, 'Fuse and holder', 'Any'); a(1, 'DIN rail and terminal blocks', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed');
+  a(p.pw?.bn || 1, `12 V sealed lead acid battery${p.pw ? `, ${p.pw.ah} Ah` : ''}`, 'Any', p.pw?.bn > 1 ? 'Same type and age, wired in parallel' : ''); a(p.pw?.sn || 1, p.pw && p.pw.w < 100 ? `SP${p.pw.w} solar panel, ${p.pw.w} W` : `Solar panel${p.pw ? `, ${p.pw.w} W` : ''}`, p.pw && p.pw.w < 100 ? CS : 'Any', 'With its mount'); a(1, 'Pole or tripod', 'Any'); a(2, 'Fuse and holder', 'Any'); a(1, 'DIN rail and terminal blocks', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed');
   return r;
 }
 

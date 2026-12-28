@@ -19,6 +19,8 @@ export function toBase(source) {
     return /generated Main Scan Loop/i.test(s) ? s : null;
   } catch { return null; }
 }
+// Drop the long history at the top. The copyright line stays
+const trim = s => { const i = s.search(/^' FileGenerator declared Constants/m), who = s.match(/\(c\) Measurand[^\n]*/)?.[0].trim() || '(c) Measurand'; return i < 0 ? s : `'SAAV code ${who}\n\n` + s.slice(i); };
 export function fill(base, p, c) {
   const n = segments(c), list = serials(c.serials), errors = [], warnings = [], port = p.L.saaPort, com = p.L.port;
   if (n < 1) errors.push('The borehole is too short for a SAAV.'); const segs = list.length || n;
@@ -26,7 +28,7 @@ export function fill(base, p, c) {
   if (list.length && list.length !== n) warnings.push(`${list.length} serial numbers, but the depth and stick-up give ${n} segments. The code uses ${list.length}. Check the SAAV or the depth.`);
   if (!list.length) warnings.push('Add the SAAV serial numbers. The code will not compile without them.');
   if (errors.length) return { text: '', errors, warnings };
-  let s = base; try {
+  let s = trim(base); try {
     for (const k of ['MAX_NUM_PNP_SEGMENTS', 'MAX_NUM_PICS', 'SAA1_NUM_PICS']) s = one(s, new RegExp(`(^\\s*Const ${k}\\s*=\\s*)\\d+`, 'mi'), (m, a) => a + segs);
     s = one(s, /(SAA1_SEGS_IN_SECTION\(1\)\s*=\s*)\d+/i, (m, a) => a + segs); s = one(s, /(^\s*Const SAA1_COM_PORT\s*=\s*)\d+/mi, (m, a) => a + port);
     s = one(s, /(COM_PORT_NUM\s*=\s*)\d+(\s*Then)/gi, (m, a, b) => a + port + b); s = one(s, /(\bSerial(?:Open|Close|InChk|InBlock|OutBlock|Flush)\s*\(\s*)Com[A-Z]?\d+\b/gi, (m, a) => a + com);
@@ -34,5 +36,5 @@ export function fill(base, p, c) {
     s = one(s, /^([ \t]*)SERIAL_NUMS\(1,1\) = 0$/m, (m, a) => list.length ? list.map((x, i) => `${a}SERIAL_NUMS(1,${i + 1}) = ${x}`).join('\n') : `${a}'Put one line here for each of the ${n} segments, in order from Measurand\n${a}SERIAL_NUMS(1,1) = ADD_THE_SERIAL_NUMBERS`);
     const at = s.lastIndexOf('generated Main Scan Loop', s.lastIndexOf('generated Main Scan Loop') - 1); s = s.slice(0, at) + one(s.slice(at), /Scan\s*\(\s*\d+\s*,\s*\w+/i, `Scan(${c.every},Hr`);
   } catch { return { text: '', errors: ['This SAAV program has a layout the tool does not know.'], warnings }; }
-  return { text: `'${p.model} station: 1 SAAV, ${p.vwps} VWP. Station code written by StationPartPicker. SAAV code by Measurand.\n'Borehole ${c.depth} m, stick-up ${c.stick} m, SAAV with ${segs} segments of 0.5 m.\n` + s, errors, warnings, segs };
+  return { text: `'${p.model} station: 1 SAAV, ${p.vwps} VWP. Written by StationPartPicker.\n'Borehole ${c.depth} m, stick-up ${c.stick} m, SAAV with ${segs} segments of 0.5 m.\n` + s, errors, warnings, segs };
 }

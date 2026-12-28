@@ -5,8 +5,8 @@ const LOGX = { cr6: -.92, cr350: -1.25, cr310: -1.25 };
 export const PIN = {
   // name, pitch and first x of each logger row, from the middle of the logger
   cr6: { top: ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'GS1', 'GS2', 'GS3'], bottom: ['C1', 'C2', 'G1', 'C3', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .6, w: 2.25, rs: .36, cs: .82, ant: [1.0, .66] },
-  cr350: { top: [], bottom: ['COM3 Tx', 'COM3 Rx', 'G1', 'C1', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .45, w: 1.6, rs: .52, ant: [.66, .5] },
-  cr310: { top: [], bottom: ['C1', 'C2', 'G1', 'SW12', 'G2', 'G3', '+', '-'], pitch: .108, half: .45, w: 1.6, rs: .52, ant: [.66, .5] }
+  cr350: { top: [], bottom: ['COM3 Tx', 'COM3 Rx', 'G1', 'C1', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .52, w: 1.6, rs: .52, ant: [.66, .57] },
+  cr310: { top: [], bottom: ['C1', 'C2', 'G1', 'SW12', 'G2', 'G3', '+', '-'], pitch: .108, half: .52, w: 1.6, rs: .52, ant: [.66, .57] }
 };
 const LY = 1.95, GAP = .2, LEFT = -2.2, RAIL = [.62, -.3], CH = [1.62, -.08], BAT = [1.02, -2.02], k = .85;
 

@@ -32,3 +32,6 @@ footer{position:relative;z-index:4;background:var(--go);color:var(--goink);paddi
 @media(max-width:800px){#tabs button{font:600 16px 'Archivo Narrow',Arial}}
 
 .drop+.name{display:block;margin-top:18px}
+
+#look{position:absolute;z-index:2;left:calc(clamp(18px,3vw,44px) + 330px);bottom:20px;min-height:46px;padding:0 18px;border:0;background:#141414;color:#fff}#look:hover{background:#333}#pwarn{margin:8px 0 0;padding:8px 10px;font-size:14px}
+@media(max-width:800px){#look{left:auto;right:12px;top:6px;bottom:auto;min-height:44px;padding:0 14px;font-size:15px}#b.open #look{display:none}}
