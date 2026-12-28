@@ -33,7 +33,8 @@ function decal(w, h, draw, x, y, z, res = 220, bg = null) {
 }
 const words = (lines, color, align = 'left') => (g, W, H) => {
   g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle';
-  lines.forEach(([t, size, y, x = align === 'center' ? .5 : .02]) => { g.font = `600 ${size * H}px Arial, sans-serif`; g.fillText(t, x * W, y * H); });
+  // Text that would run off the part is made smaller until it fits
+  lines.forEach(([t, size, y, x = align === 'center' ? .5 : .02]) => { const f = s => g.font = `600 ${s}px Arial, sans-serif`; f(size * H); const room = align === 'center' ? W * .86 : W * .98 - x * W, wide = g.measureText(t).width; if (wide > room) f(size * H * room / wide); g.fillText(t, x * W, y * H); });
 };
 // A row of screw terminals along x (or y). Three merged meshes, so it stays cheap.
 function terminals(n, pitch, mat, { depth = .22, height = .26, vertical = false } = {}) {
@@ -75,7 +76,7 @@ export const makers = {
     g.add(at(terminals(n, .108, mats.green), mid(n), -half + .18, .34)); g.add(names(rows.bottom.map(short), .108, true, mid(n), -half + .4, .506, .042));
     const t = rows.top.length; g.add(at(terminals(t || Math.floor((w - .3) / .108), .108, mats.green), mid(t || Math.floor((w - .3) / .108)), half - .18, .34)); if (t) g.add(names(rows.top.map(short), .108, true, mid(t), half - .4, .506, .042));
     g.add(box(.26, .24, .14, mats.steel, rows.rs, -half + .16, .42, .02)); if (rows.cs) g.add(box(.38, .2, .12, mats.dark, rows.cs, -half + .16, .42, .03));
-    if (antenna) g.add(cyl(.05, .2, mats.brass, rows.ant[0], half + .06, .3)); g.add(light('logger.run', .028, w / 2 - .16, .0, .488), decal(w * .7, .3, words([[name, name.length > 9 && w < 2 ? .4 : name.length > 6 ? .5 : .72, .5]], '#e9ecec'), -w * .14, 0, .484)); return g;
+    if (antenna) g.add(cyl(.05, .2, mats.brass, rows.ant[0], half + .06, .3)); g.add(light('logger.run', .028, w / 2 - .16, .0, .488), decal(w - .62, .26, words([[name, .86, .5]], '#e9ecec'), -.13, t ? 0 : .06, .486)); return g; // starts inside the plate and stops before the light
   },
   saa5() {
     const g = new THREE.Group(), v = { vertical: true, height: .18, depth: .14 };

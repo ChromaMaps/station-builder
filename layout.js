@@ -5,8 +5,8 @@ const LOGX = { cr6: -.92, cr350: -1.25, cr310: -1.25 };
 export const PIN = {
   // name, pitch and first x of each logger row, from the middle of the logger
   cr6: { top: ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'GS1', 'GS2', 'GS3'], bottom: ['C1', 'C2', 'G1', 'C3', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .6, w: 2.25, rs: .36, cs: .82, ant: [1.0, .66] },
-  cr350: { top: [], bottom: ['COM3 Tx', 'COM3 Rx', 'G1', 'C1', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .45, w: 1.6, rs: .52, ant: [.66, .5] },
-  cr310: { top: [], bottom: ['C1', 'C2', 'G1', 'SW12', 'G2', 'G3', '+', '-'], pitch: .108, half: .45, w: 1.6, rs: .52, ant: [.66, .5] }
+  cr350: { top: [], bottom: ['COM3 Tx', 'COM3 Rx', 'G1', 'C1', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .52, w: 1.6, rs: .52, ant: [.66, .57] },
+  cr310: { top: [], bottom: ['C1', 'C2', 'G1', 'SW12', 'G2', 'G3', '+', '-'], pitch: .108, half: .52, w: 1.6, rs: .52, ant: [.66, .57] }
 };
 const LY = 1.95, GAP = .2, LEFT = -2.2, RAIL = [.62, -.3], CH = [1.62, -.08], BAT = [1.02, -2.02], k = .85;
 
@@ -83,7 +83,10 @@ export function layout(p, conns) {
     c = g('charger.G>'); { const [y, z] = lane(1.27, T[c.b][0]); push(c, [...out('G', 1.27).slice(0, 3), [1.27, T['charger.G'][1], z], [1.27, y, z], ...down(c.b, y, z), T[c.b]], .017); }
     c = g('charger.TX>'); if (c) { const [y, z] = lane(1.23, T[c.b][0]); push(c, [...out('TX', 1.23).slice(0, 3), [1.23, T['charger.TX'][1], z], [1.23, y, z], ...down(c.b, y, z), T[c.b]], .0135); } }
   if (p.modem) { const a = T['modem.CSIO'], b = T['logger.CSIO']; push(g('modem.CSIO>'), [a, [a[0], a[1], 1.16], [.98, a[1], 1.16], [.98, a[1], .5], [.98, 1.27, .5], [b[0], 1.27, .5], [b[0], 1.27, b[2]], b], .028); }
+  // A modem antenna inside the box: a short lead and a paddle that hangs beside the modem
+  const indoor = c => c.b === 'Antenna.cell' && p.mant !== 'omni' && p.mant !== 'yagi';
+  conns.filter(indoor).forEach(c => { const t = T[c.a], x = t[0] + .52, y = t[1] + .16; push(c, [t, [t[0], y, t[2]], [x, y, t[2]], [x, y - .2, t[2]]], .021); jacket('Modem antenna', 'Modem', [[x, y - .2, t[2]], [x, y - 1.05, t[2]]], .058, 0x1c1e20); });
   // Antenna leads run as one pair, the one from furthest left on the outside
-  conns.filter(c => c.kind === 'antenna').sort((a, b) => T[b.a][0] - T[a.a][0]).forEach((c, i) => { gland(2.18); const t = T[c.a], x = 2.2 + i * .055, y = 2.8 + i * .055; push(c, [t, [t[0], y, t[2]], [t[0], y, .1], [x, y, .1], [x, -2.72, .1], [2.18 + i * .07, -2.72, .75], [2.18 + i * .07, -3.2, .75]], .021); });
+  conns.filter(c => c.kind === 'antenna' && !indoor(c)).sort((a, b) => T[b.a][0] - T[a.a][0]).forEach((c, i) => { gland(2.18); const t = T[c.a], x = 2.2 + i * .055, y = 2.8 + i * .055; push(c, [t, [t[0], y, t[2]], [t[0], y, .1], [x, y, .1], [x, -2.72, .1], [2.18 + i * .07, -2.72, .75], [2.18 + i * .07, -3.2, .75]], .021); });
   return { place, T, wires, glands, gap };
 }

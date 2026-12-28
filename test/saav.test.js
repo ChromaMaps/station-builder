@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { segments, serials, toBase, fill } from '../saav.js';
+import { merge } from '../crbasic.js';
+import { plan, defaults } from '../design.js';
+// A made-up program with the same layout as a real one. Not Measurand's code
+const user = m => ["' USER " + m, "' ---", "' >>>>>>>>> START <<<<<<<<<", 'OLD_CODE = 1', "' >>>>>>>>> END <<<<<<<<<", "' ---", "' USER " + m];
+const SRC = ["' Measurand", "' FileGenerator declared Constants", "' ---", "' >>>>>>>>> START <<<<<<<<<", 'Const NUM_SAAS = 1', 'Const MAX_NUM_PNP_SEGMENTS = 3', 'Const MAX_NUM_PICS = 3', 'Const SAA1_NUM_PICS = 3', 'Const SAA1_COM_PORT = 3', 'Const SAA1_232_5_PORT = 0', 'Const SAA1_SAATOP = 1', "' >>>>>>>>> END <<<<<<<<<",
+  ...user('declared Constants'), "' FileGenerator declared Subroutines", "' ---", "' >>>>>>>>> START <<<<<<<<<", 'If A_COM_PORT_NUM = 3 Then', 'SerialOpen(COM3,BAUD)', 'Call GetSerialOutBlock(COM_PORT(X),1)', "' >>>>>>>>> END <<<<<<<<<", ...user('declared Variables'), ...user('declared Data Tables'),
+  'BeginProg', 'PROJECT_NAME = "SECRET SITE"', "' SAA1 - S/N: 700001 -- X", 'SERIAL_NUMS(1,1) = 700001', 'SERIAL_NUMS(1,2) = 700009', 'SERIAL_NUMS(1,3) = 700005', 'SAA1_SEGS_IN_SECTION(1) = 3', ...user('program initializations'), "' FileGenerator generated Main Scan Loop", 'Scan(6,hr,0,0)', 'Call GetArrayData()', ...user('program code to execute in Main Scan Loop'), 'NextScan', "' FileGenerator generated Main Scan Loop", 'EndProg'].join('\r\n');
+const make = o => { const c = { ...defaults, vwps: 0, ...o }, p = plan(c); return { c, p, r: fill(toBase(SRC), p, c) }; };
+test('depth and stick-up give the segments of real strings', () => { for (const [d, s, n] of [[29, 1, 59], [24, 1, 49], [19, 1, 39], [12.4, .6, 25], [17.9, .3, 35]]) assert.equal(segments({ depth: d, stick: s }), n); assert.equal(segments({ depth: 0, stick: .4 }), 0); });
+test('the base keeps the SAAV code and loses names, serial numbers and added code', () => { const b = toBase(SRC); assert.ok(!/SECRET|7000|OLD_CODE/.test(b)); assert.match(b, /SerialOpen\(COM3,BAUD\)/); assert.match(b, /Call GetArrayData\(\)/); assert.equal(toBase('hello'), null); assert.equal(toBase(SRC.replace('NUM_SAAS = 1', 'NUM_SAAS = 2')), null); });
+test('serial numbers are read from a program or a list, in order, once each', () => { assert.deepEqual(serials(SRC), ['700001', '700009', '700005']); assert.deepEqual(serials('1\t700001\n2\t700009\n3, 700009\n12.700005'), ['700001', '700009']); });
+test('the program gets the right segments, port, name and interval', () => { const { r } = make({ logger: 'cr6', depth: 1.5, stick: .5, name: 'A "B", 1', every: 12, serials: '700001 700002 700003' }); assert.deepEqual(r.warnings, []); for (const x of [/MAX_NUM_PICS = 3/, /SAA1_COM_PORT = 5/, /A_COM_PORT_NUM = 5 Then/, /SerialOpen\(ComC1,BAUD\)/, /GetSerialOutBlock\(COM_PORT\(X\),1\)/, /PROJECT_NAME = "A B 1"/, /SERIAL_NUMS\(1,3\) = 700003/, /Scan\(12,Hr,0,0\)/]) assert.match(r.text, x); });
+test('without serial numbers it warns and cannot compile', () => { const { r } = make({ depth: 29, stick: 1 }); assert.match(r.text, /SERIAL_NUMS\(1,1\) = ADD_THE_SERIAL_NUMBERS/); assert.ok(r.warnings.length); });
+test('the serial numbers win over the depth, with a warning', () => { const { r } = make({ serials: '700001 700002' }); assert.equal(r.segs, 2); assert.ok(r.warnings.length); });
+test('over 100 m or too short gives no code', () => { assert.equal(make({ depth: 120 }).r.text, ''); assert.equal(make({ depth: 0, stick: 0 }).r.text, ''); });
+test('station code fits into the filled program', () => { const { r, p } = make({ vwps: 2, serials: '700001' }), m = merge(r.text, p); assert.deepEqual(m.errors, []); assert.match(m.text, /VibratingWire/); assert.match(m.text, /SlowSequence/); });
