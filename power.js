@@ -1,10 +1,10 @@
 // Battery and solar panel size, for winter in Alberta.
 // Draw in mA at 12 V: Campbell and Measurand specification sheets, except the SAAV interface, which is measured at a working station.
 // Battery: Campbell's power supply paper. 432 hours without sun at 50 to 60 degrees north, and use no more than 80%. Cold is this tool's own allowance.
-// Sun: kWh per kW of panel in December, facing south at 35 degrees, after 14% losses (PVGIS typical year, clear panel). Snow is this tool's own allowance.
+// Sun: kWh per kW of panel in December, facing south at 35 degrees, after 14% losses (PVGIS typical year, clear panel). Snow is this tool's own allowance, set so that a normal SAAV station comes out at 50 W, which works at real stations.
 export const PLACES = { mcmurray: ['Fort McMurray', 17], edmonton: ['Edmonton', 36], calgary: ['Calgary', 49] };
-export const RESERVE_H = 432, DEPTH = .8, COLD = .7, SNOW = .5, CHARGE_LOSS = 1.2, SEGMENTS = 100;
-const BATT = [12, 24, 35, 55, 75, 100], PANEL = [20, 50, 90, 170]; // Campbell SP20, SP50 and SP90. The CH201 manual says 170 W at most
+export const RESERVE_H = 432, DEPTH = .8, COLD = .7, SNOW = .75, CHARGE_LOSS = 1.2, SEGMENTS = 100;
+const BATT = [12, 24, 35, 55, 75, 100], PANEL = [50, 100, 200]; // common sizes. The CH201 manual suggests 170 W or less
 const size = (need, list) => { const top = list.at(-1), one = list.find(x => x >= need); return one ? [1, one] : [Math.ceil(need / top), top]; };
 export function power(p, c) {
   const rows = [], a = (name, mA) => rows.push([name, mA]), reads = 24 / c.every;

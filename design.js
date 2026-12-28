@@ -82,10 +82,10 @@ export function shopping(p) {
   if (p.muxes) { a(p.muxes, 'AM16/32B multiplexer', CS, 'Set to 4x16'); a(2 * p.muxes, 'CABLE4CBL cable', CS, 'Multiplexer signal, and power with control'); }
   if (p.modem) { a(1, 'CELL205', CS); a(1, 'SC12 cable', CS, 'Modem to logger CS I/O'); }
   const far = p.ant === 'yagi'; // with a radio and a modem, the Yagi is for the radio
-  if (p.cell) { far && !p.radio ? a(1, 'Modem antenna, Yagi (31128)', CS, 'Point it at the cell tower') : a(1, 'Modem antenna, omni (32262)', CS, 'Works in every direction'); a(1, 'COAXSMA antenna cable', CS); }
+  if (p.cell) { far && !p.radio ? a(1, 'Modem antenna, Yagi (31128)', CS, 'Point it at the cell tower') : a(1, 'Modem antenna, omni (32262)', CS, p.radio ? 'Small one, beside the radio antenna' : 'Works in every direction'); a(1, 'COAXSMA antenna cable', CS); }
   if (p.radio) { far ? a(1, 'Radio antenna, Yagi (14201)', CS, 'Point it at the other station') : a(1, 'Radio antenna, omni (14221)', CS, 'Works in every direction'); a(1, 'COAXNTN antenna cable', CS); a(1, 'Antenna surge protector', CS); }
   a(1, 'CH201 charge controller', CS); a(1, 'Battery cable for the CH201', CS); a(1, 'Enclosure', CS, 'Measure the parts before you order');
-  a(p.pw?.bn || 1, `12 V sealed lead acid battery${p.pw ? `, ${p.pw.ah} Ah` : ''}`, 'Any', p.pw?.bn > 1 ? 'Same type and age, wired in parallel' : ''); a(p.pw?.sn || 1, p.pw && p.pw.w < 100 ? `SP${p.pw.w} solar panel, ${p.pw.w} W` : `Solar panel${p.pw ? `, ${p.pw.w} W` : ''}`, p.pw && p.pw.w < 100 ? CS : 'Any', 'With its mount'); a(1, 'Pole or tripod', 'Any'); a(2, 'Fuse and holder', 'Any'); a(1, 'DIN rail and terminal blocks', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed');
+  a(p.pw?.bn || 1, `12 V sealed lead acid battery${p.pw ? `, ${p.pw.ah} Ah` : ''}`, 'Any', p.pw?.bn > 1 ? 'Same type and age, wired in parallel' : ''); a(p.pw?.sn || 1, `Solar panel${p.pw ? `, ${p.pw.w} W` : ''}`, 'Any', 'With its mount'); a(1, 'Pole or tripod', 'Any'); a(2, 'Fuse and holder', 'Any'); a(1, 'DIN rail and terminal blocks', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed');
   return r;
 }
 
