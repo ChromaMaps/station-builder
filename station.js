@@ -58,7 +58,7 @@ export const makers = {
     g.add(box(.3, .26, .14, mats.steel, .42, -.42, .42, .02), box(.42, .2, .12, mats.dark, .86, -.42, .42, .03), box(.18, .1, .06, mats.steel, .5, 0, .5, .01));
     g.add(cyl(.028, .02, mats.led, .92, .02, .5, 'z', 12));
     g.add(decal(1.35, .4, words([[name, name.length > 4 ? .42 : .62, .4], ['DATALOGGER', .2, .84]], '#e9ecec'), -.28, .05, .508));
-    g.add(names(['C1', 'C2', 'G', 'SW1', 'G', 'SW2', 'G', '', '+', '\u2212'], .108, true, -.42, -.205, .506, .046)); return g;
+    g.add(names(['C1', 'C2', 'G', 'SW1', 'G', '+', '\u2212', 'SW2', 'G', ''], .108, true, -.42, -.205, .506, .046)); return g;
   },
   cr310(name = 'CR310') {
     const g = new THREE.Group();
@@ -73,7 +73,7 @@ export const makers = {
     g.add(box(.68, 1.45, .3, mats.black, 0, 0, .17, .04));
     const fins = []; for (let i = 0; i < 9; i++) fins.push(new THREE.BoxGeometry(.05, 1.3, .2).translate(-.2 + i * .035 - .05, 0, .4));
     g.add(mesh(mergeGeometries(fins), mats.dark), at(terminals(6, .19, mats.white, { vertical: true, height: .24 }), .2, .02, .3), cyl(.026, .02, mats.led, .2, .66, .33, 'z', 12));
-    return g;
+    const turned = new THREE.Group(); g.rotation.z = Math.PI; turned.add(g); return turned;
   },
   saa232() {
     const g = new THREE.Group();
@@ -172,7 +172,7 @@ export function buildStation() {
   cabinet.add(box(5.1, 6.3, .12, mats.shell, 0, 0, -.12), box(4.6, 5.8, .05, mats.plate, 0, 0, 0, .02));
   cabinet.add(box(.12, 6.3, 2.4, mats.shell, -2.5, 0, 1.05), box(.12, 6.3, 2.4, mats.shell, 2.5, 0, 1.05), box(5.1, .12, 2.4, mats.shell, 0, 3.1, 1.05), box(5.1, .12, 2.4, mats.shell, 0, -3.1, 1.05), box(5.5, .1, 2.7, mats.shell, 0, 3.2, 1.15));
   [[-2.1, 2.7], [2.1, 2.7], [-2.1, -2.7], [2.1, -2.7]].forEach(([x, y]) => cabinet.add(cyl(.09, .06, mats.steel, x, y, .05, 'z', 12)));
-  [-1.85, -1.45, -1.05, 2.12].forEach(x => cabinet.add(cyl(.17, .16, mats.rubber, x, -3.0, .75, 'y', 8), cyl(.17, .3, mats.rubber, x, -3.3, .75, 'y', 8)));
+  [-1.85, -1.53, 2.12].forEach(x => cabinet.add(cyl(.17, .16, mats.rubber, x, -3.0, .75, 'y', 8), cyl(.17, .3, mats.rubber, x, -3.3, .75, 'y', 8)));
 
   cabinet.add(decal(.42, .8, (g, w, h) => { g.fillStyle = '#222'; g.textAlign = 'center'; g.font = `600 ${h * .085}px Arial`; g.fillText('HUMIDITY', w / 2, h * .12); [.32, .58, .84].forEach((y, i) => { g.fillStyle = '#3f8fd0'; g.beginPath(); g.arc(w / 2, h * y, h * .095, 0, 7); g.fill(); g.fillStyle = '#123'; g.fillText([50, 40, 30][i], w / 2, h * (y + .03)); }); }, -.68, -2.0, .035, 300, '#f7f5ea'));
   // Door, hinged on the left
