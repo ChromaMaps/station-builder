@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StationPartPicker</title>
-<meta name="claude:search" content="Landing page for a 3D logger station builder. On a yellow bench, a CR6 logger, SAA232, AVW200, CELL205, RF407, CH201 charger, terminals and battery fly into an enclosure as you scroll, then wire themselves with thin tidy cables. Ends with sample logger code and settings.">
+<meta name="claude:search" content="Landing page for a 3D logger station builder. On a yellow bench, a CR6 logger, SAA232, AVW200, CELL205, RF407, CH201 charge controller, terminals and battery fly into an enclosure as you scroll, then wire themselves with thin tidy cables. Ends with sample logger code and settings.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="base.css">
 <style>
@@ -42,7 +42,7 @@ const q = plan({ saa: true, vwp: true, logger: 'cr6', link: 'both', built: false
 for (const k in q.p) { const g = makers[k](); st.cabinet.add(g); const tag = document.createElement('span'); tag.textContent = { cr6: 'CR6 logger', battery: '12 V battery' }[k] || partInfo(k)[0]; $('#names').append(tag); mods[k] = { g, tag }; }
 ['battery', 'fuses', 'charger', 'cr6', 'saa232', 'avw200', 'radio', 'cell205'].forEach((k, i) => mods[k].order = i);
 // Bench positions with half sizes, so each name sits under its part
-const tray = { cr6: [-4.0, 2.55, 1.15, .64], charger: [-1.75, 2.45, .3, .78], radio: [.15, 2.75, .27, .5], saa232: [-4.9, -.05, .24, .86], avw200: [-3.75, -.3, .3, 1.24], cell205: [-2.5, .1, .24, .84], fuses: [-.35, .55, .65, .38], battery: [-.75, -2.1, 1.1, .95] };
+const tray = { cr6: [-4.0, 2.55, 1.15, .64], charger: [-1.75, 2.45, .3, .78], radio: [.15, 2.75, .27, .5], saa232: [-5.02, -.05, .24, .86], avw200: [-3.67, -.3, .3, 1.24], cell205: [-2.5, .1, .24, .84], fuses: [-.35, .55, .65, .38], battery: [-.75, -2.1, 1.1, .95] };
 const slim = { cr6: [-1.6, 4.2], charger: [.35, 4.05], cell205: [1.25, 4.1], radio: [2.1, 4.1], saa232: [-2.4, 2.1], avw200: [-1.55, 1.85], fuses: [-.15, 2.5], battery: [1.5, 1.75] };
 let need = true, W, H, nar, cur = 0, last = -1; function size() { W = $('#stick').clientWidth; H = $('#stick').clientHeight; nar = innerWidth <= 800; r.setSize(W, H, false); cam.aspect = W / H; nar ? cam.setViewOffset(W, H, 0, H * .13, W, H) : cam.setViewOffset(W, H, -W * .1, 0, W, H); cam.updateProjectionMatrix(); need = true; } addEventListener('resize', size); size();
 const v = new THREE.Vector3(), says = [...document.querySelectorAll('.say')];
