@@ -1,6 +1,7 @@
 // Writes the CRBasic program. SAAV code comes from Measurand's File Generator, which leaves USER blocks for added code.
 // Two scans, as in working stations: a 15 minute scan for the station's own health, and a second one for the sensors.
 // This file fills those blocks. The person's file is read in the browser and never sent anywhere.
+import { check, code } from './calibration.js';
 const pad = (n, t) => t.split('\n').map(l => l ? ' '.repeat(n) + l : l).join('\n');
 export function blocks(p, every = 6) {
   const b = { constants: '', variables: '', tables: '', init: '', scan: '', health: '' }, n = p.vwps, L = p.L, sw = p.logger === 'cr310' ? s => `SW12(${s})` : s => `SW12(SW12_1,${s})`;
@@ -8,7 +9,7 @@ export function blocks(p, every = 6) {
     b.constants += `Const VWP_COUNT = ${n}\n'Steinhart-Hart values for a 3K thermistor. Check your VWP sheet.\nConst THERM_A = 1.40503E-3\nConst THERM_B = 2.36939E-4\nConst THERM_C = 1.01266E-7\n`;
     b.variables += `'VWP_Raw: frequency, amplitude, signal to noise, noise frequency, decay, ${p.via === 'direct' ? 'temperature' : 'thermistor ohms'}\nPublic VWP_Raw(VWP_COUNT,6)\nPublic VWP_BUnits(VWP_COUNT), VWP_TempC(VWP_COUNT), VWP_kPa(VWP_COUNT)\nPublic VWP_CF(VWP_COUNT), VWP_B0(VWP_COUNT), VWP_TK(VWP_COUNT), VWP_T0(VWP_COUNT)\n${p.via === 'avw200' ? `Public VWP_Result${n === 2 ? '(2)' : ''} 'AVW200: 0 is good, -3 is the first try after power up, 1 or more counts failures\nDim VWP_LnR\n` : ''}${p.muxes > 1 ? `'Each multiplexer needs its own file name. Left empty, so no files are saved\nDim VWP_File1 As String, VWP_File2 As String\n` : ''}Dim VWP_n\nUnits VWP_kPa = kPa\nUnits VWP_TempC = DegC\n`;
     b.tables += `DataTable(VWP,True,-1)\n  Sample(VWP_COUNT,VWP_kPa(),IEEE4)\n  Sample(VWP_COUNT,VWP_BUnits(),IEEE4)\n  Sample(VWP_COUNT,VWP_TempC(),IEEE4)\n${p.via === 'avw200' ? `  Sample(${n === 2 ? 2 : 1},VWP_Result${n === 2 ? '()' : ''},FP2)\n` : ''}EndTable\n`;
-    b.init += `'Calibration, from each VWP sheet: factor, zero B units, thermal factor, zero temperature.\n'kPa stays at 0 until you fill these in.\n` + Array.from({ length: n }, (_, i) => `VWP_CF(${i + 1}) = 0 : VWP_B0(${i + 1}) = 0 : VWP_TK(${i + 1}) = 0 : VWP_T0(${i + 1}) = 0`).join('\n') + '\n';
+    b.init += `'Calibration: kPa = CF*(B0 - B) - TK*(T0 - T). B0 and T0 are the site zero readings.\n'CF 0 means not filled in, and kPa is then NAN. Raw readings are always stored.\n` + Array.from({ length: n }, (_, i) => { const v = check(p.cal?.[i]), k = i + 1; return `VWP_CF(${k}) = ${code(v.cf)} : VWP_B0(${k}) = ${code(v.l0)} : VWP_TK(${k}) = ${code(v.tk)} : VWP_T0(${k}) = ${code(v.t0)}${v.sn ? ` 'Serial ${v.sn}` : ''}`; }).join('\n') + '\n';
     let read = '';
     if (p.via === 'direct' && !p.muxes) read = `VibratingWire(VWP_Raw(1,1),VWP_COUNT,U1,1500,3500,1,0.01,"",60,THERM_A,THERM_B,THERM_C)\n`;
     else if (p.via === 'direct') for (let m = 1; m <= p.muxes; m++) {
@@ -22,7 +23,7 @@ export function blocks(p, every = 6) {
       read += `'No answer means no reading. Never store the last one again\n` + (p.muxes ? `For VWP_n = 1 To VWP_COUNT\n${pad(2, bad('VWP_Result', 'VWP_n'))}Next VWP_n\n` : n === 2 ? bad('VWP_Result(1)', 1) + bad('VWP_Result(2)', 2) : bad('VWP_Result', 1));
     }
     const temp = p.via === 'direct' ? `  VWP_TempC(VWP_n) = VWP_Raw(VWP_n,6)\n` : `  VWP_LnR = LN(VWP_Raw(VWP_n,6))\n  VWP_TempC(VWP_n) = 1/(THERM_A+THERM_B*VWP_LnR+THERM_C*VWP_LnR^3)-273.15\n`;
-    b.scan += `${read}For VWP_n = 1 To VWP_COUNT\n  VWP_BUnits(VWP_n) = VWP_Raw(VWP_n,1)^2/1000\n${temp}  VWP_kPa(VWP_n) = VWP_CF(VWP_n)*(VWP_B0(VWP_n)-VWP_BUnits(VWP_n))-VWP_TK(VWP_n)*(VWP_T0(VWP_n)-VWP_TempC(VWP_n))\nNext VWP_n\nCallTable VWP\n`;
+    b.scan += `${read}For VWP_n = 1 To VWP_COUNT\n  VWP_BUnits(VWP_n) = VWP_Raw(VWP_n,1)^2/1000\n${temp}  VWP_kPa(VWP_n) = VWP_CF(VWP_n)*(VWP_B0(VWP_n)-VWP_BUnits(VWP_n))-VWP_TK(VWP_n)*(VWP_T0(VWP_n)-VWP_TempC(VWP_n))\n  If VWP_CF(VWP_n) = 0 Then VWP_kPa(VWP_n) = NAN\nNext VWP_n\nCallTable VWP\n`;
   }
   // The station's own health, every 15 minutes, stored every hour
   b.variables += `'Station health\nPublic Station_Batt, Station_TempC\nUnits Station_Batt = V\nUnits Station_TempC = DegC\n`;
