@@ -127,6 +127,12 @@ export const makers = {
     g.add(mesh(mergeGeometries(leds), mats.led), decal(.6, .12, words([['CELL MODEM', .72, .5]], '#cfd4d6'), .02, -.03, .292, 320));
     const a = new THREE.Group(); a.add(cyl(.05, .16, mats.brass, 0, .02, 0), cyl(.05, .62, mats.rubber, 0, .4, 0)); a.position.set(.58, .02, .2); a.rotation.z = -.12; g.add(a); return g;
   },
+  // A small cellular antenna. It screws onto the port, then its hinge turns the blade 90 degrees. The port is at 0, 0
+  whip() {
+    const g = new THREE.Group(), y = .3; g.add(cyl(.075, .13, mats.brass, 0, .1, 0, 'y', 18), cyl(.06, .05, mats.brass, 0, .19, 0, 'y', 6), cyl(.055, .1, mats.rubber, 0, .24, 0));
+    g.add(box(.05, .15, .14, mats.rubber, .045, y, 0, .02), box(.05, .15, .14, mats.rubber, -.045, y, 0, .02), cyl(.07, .15, mats.rubber, 0, y, 0, 'z', 18), cyl(.03, .165, mats.steel, 0, y, 0, 'z', 12));
+    g.add(cyl(.058, .16, mats.rubber, -.13, y, 0, 'x', 16), cyl(.07, .78, mats.rubber, -.58, y, 0, 'x', 18), cyl(.055, .05, mats.rubber, -.99, y, 0, 'x', 16)); return g;
+  },
   cell205() {
     const g = new THREE.Group();
     g.add(box(.44, 1.35, .82, mats.black, 0, 0, .43, .06), box(.36, .16, .04, mats.black, 0, .74, .05, .01), box(.36, .16, .04, mats.black, 0, -.74, .05, .01));

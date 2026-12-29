@@ -1,1 +1,8 @@
 saav-base.js
+
+# Photos are for reference only and never go in this repository
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp

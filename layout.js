@@ -83,9 +83,9 @@ export function layout(p, conns) {
     c = g('charger.G>'); { const [y, z] = lane(1.27, T[c.b][0]); push(c, [...out('G', 1.27).slice(0, 3), [1.27, T['charger.G'][1], z], [1.27, y, z], ...down(c.b, y, z), T[c.b]], .017); }
     c = g('charger.TX>'); if (c) { const [y, z] = lane(1.23, T[c.b][0]); push(c, [...out('TX', 1.23).slice(0, 3), [1.23, T['charger.TX'][1], z], [1.23, y, z], ...down(c.b, y, z), T[c.b]], .0135); } }
   if (p.modem) { const a = T['modem.CSIO'], b = T['logger.CSIO']; push(g('modem.CSIO>'), [a, [a[0], a[1], 1.16], [.98, a[1], 1.16], [.98, a[1], .5], [.98, 1.27, .5], [b[0], 1.27, .5], [b[0], 1.27, b[2]], b], .028); }
-  // A modem antenna inside the box: a short lead and a paddle that hangs beside the modem
+  // A modem antenna inside the box screws straight onto the modem, so it needs no lead. The builder draws it with the modem
   const indoor = c => c.b === 'Antenna.cell' && p.mant !== 'omni' && p.mant !== 'yagi';
-  conns.filter(indoor).forEach(c => { const t = T[c.a], x = t[0] + .52, y = t[1] + .16; push(c, [t, [t[0], y, t[2]], [x, y, t[2]], [x, y - .2, t[2]]], .021); jacket('Modem antenna', 'Modem', [[x, y - .2, t[2]], [x, y - 1.05, t[2]]], .058, 0x1c1e20); });
+  conns.filter(indoor).forEach(c => { const t = T[c.a]; push(c, [t, [t[0], t[1] + .1, t[2]]], .03); });
   // Antenna leads run as one pair, the one from furthest left on the outside
   conns.filter(c => c.kind === 'antenna' && !indoor(c)).sort((a, b) => T[b.a][0] - T[a.a][0]).forEach((c, i) => { gland(2.18); const t = T[c.a], x = 2.2 + i * .055, y = 2.8 + i * .055; push(c, [t, [t[0], y, t[2]], [t[0], y, .1], [x, y, .1], [x, -2.72, .1], [2.18 + i * .07, -2.72, .75], [2.18 + i * .07, -3.2, .75]], .021); });
   return { place, T, wires, glands, gap };
