@@ -23,3 +23,15 @@ export function fieldSheet({ p, c, conns, pw, picture, nice: full, esc }) {
 <section class="keep"><h2>First day check</h2>${tab(day[2].map(([k, v]) => [box, esc(k), `<b>${esc(v)}</b>`, '<u></u>']), 'day')}</section>
 <p class="end">Made with StationPartPicker. Cable colours differ by maker, so go by the terminal name. Earth wires are not listed.</p>`;
 }
+
+// A zip with one file, not squeezed. claude.ai pages may not save a .CR6 or .CRB on its own
+export function zip(name, text) {
+  const enc = new TextEncoder(), n = enc.encode(name), d = enc.encode(text); let crc = -1;
+  for (const b of d) { crc ^= b; for (let k = 0; k < 8; k++) crc = crc >>> 1 ^ (crc & 1 ? 0xEDB88320 : 0); } crc = ~crc >>> 0;
+  const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, date = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+  const head = (size, put) => { const b = new Uint8Array(size); put(new DataView(b.buffer)); return b; };
+  const same = (v, o) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 6, time, true); v.setUint16(o + 8, date, true); v.setUint32(o + 10, crc, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, n.length, true); };
+  const a = head(30, v => { v.setUint32(0, 0x04034b50, true); same(v, 4); }), c = head(46, v => { v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); same(v, 6); });
+  const e = head(22, v => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, 1, true); v.setUint16(10, 1, true); v.setUint32(12, 46 + n.length, true); v.setUint32(16, 30 + n.length + d.length, true); });
+  const out = new Uint8Array(30 + 46 + 22 + n.length * 2 + d.length); let o = 0; for (const q of [a, n, d, c, n, e]) { out.set(q, o); o += q.length; } return out;
+}

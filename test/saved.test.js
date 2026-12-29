@@ -9,3 +9,8 @@ test('a saved station opens the same', () => { const c = { ...defaults, name: 'M
 test('a wrong or damaged file is refused or made safe', () => { assert.equal(unpack('hello', OPT), null); assert.equal(unpack('{"a":1}', OPT), null); const o = unpack(JSON.stringify({ app: 'StationPartPicker', choices: { saavs: 99, vwps: -4, link: 'x', every: 7, logger: 5, depth: 1e9, stick: null } }), OPT); assert.deepEqual(o, { ...defaults, saavs: 5, vwps: 0, depth: 200 }); });
 test('file names are safe', () => { assert.equal(fileName('A/B: 1*'), 'AB 1'); assert.equal(fileName(''), 'station'); });
 test('the field sheet has every wire and cannot be broken by a name', () => { const c = { ...defaults, name: '<img src=x>' }, p = plan(c); p.name = c.name; p.segs = 59; const conns = connections(p), h = fieldSheet({ p, c, conns, pw: power(p, c), picture: '', nice: t => t, esc }); assert.ok(!h.includes('<img src=x>')); for (const w of conns) assert.ok(h.includes(esc(w.a))); assert.match(h, /First day check/); assert.ok(!/undefined|NaN/.test(h)); });
+test('the zip opens and holds the same program', async () => {
+  const { zip } = await import('../saved.js'), { execFileSync } = await import('node:child_process'), fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spp-')), f = path.join(dir, 'a.zip'), text = "'Test 60° program\r\nBeginProg\r\nEndProg\r\n"; fs.writeFileSync(f, zip('TEST-01.CR6', text));
+  assert.equal(execFileSync('python3', ['-c', 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;sys.stdout.buffer.write(z.namelist()[0].encode()+b"|"+z.read(z.namelist()[0]))', f]).toString(), 'TEST-01.CR6|' + text);
+});
