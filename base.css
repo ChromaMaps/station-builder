@@ -36,3 +36,8 @@ footer{position:relative;z-index:4;background:var(--go);color:var(--goink);paddi
 #look{position:absolute;z-index:2;left:calc(clamp(18px,3vw,44px) + 330px);top:20px;display:flex;border:1.5px solid #141414}#look button{border:0;background:none;color:#141414;min-height:45px;padding:0 14px;font:600 18px 'Archivo Narrow',Arial}#look button[aria-pressed=true]{background:#141414;color:#fff}#pwarn{margin:8px 0 0;padding:8px 10px;font-size:14px}
 @media(max-width:800px){#look{left:auto;right:12px;top:6px}#look button{min-height:44px;font-size:16px}#b.open #look{display:none}}
 #sheet p.after{margin:8px 0 18px}
+/* System switch, and what the Worldsensing system changes */
+#sys{position:absolute;z-index:3;left:var(--mid,50%);bottom:22px;transform:translateX(-50%);display:flex;background:#141414;border-radius:99px;padding:4px}#sys button{border:0;background:none;color:#fff;min-height:44px;padding:0 20px;border-radius:99px;font:600 18px 'Archivo Narrow',Arial}#sys button:hover{background:#333}#sys button[aria-pressed=true]{background:#fff;color:#141414}
+#tip{bottom:88px}#look button{white-space:nowrap}#tabs button[hidden],#pick fieldset[hidden]{display:none}.seg{flex-wrap:nowrap}
+@media(min-width:801px) and (max-width:1160px){.ws #look{top:80px}#b.open #look,#b.open #sys{display:none}}
+@media(max-width:800px){#sys{bottom:auto;top:calc(50% - 56px)}#sys button{padding:0 16px;font-size:16px;min-height:40px}#b.open #sys{display:none}#tip,#b.open #tip{bottom:calc(50% + 62px)}.ws #look button{padding:0 9px;font-size:15px}}

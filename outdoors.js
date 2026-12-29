@@ -41,4 +41,4 @@ export function buildOutside(p, c) {
   for (let i = 0; i < p.saavs; i++) { const h = Math.max(1, c.stick * 10), k = buildCasing(h), x = -7 - i * 2.4; k.position.set(x, GROUND, 3 - i * .4); tag(k, 'casing'); g.add(tube([[x + .5, GROUND + h - .4, 3 - i * .4], [x + 1.6, GROUND + h * .4, 2.6], [x + 2.6, GROUND + .15, 2.2], [-4, GROUND + .15, 1.9], [-2.4, GROUND + .15, 1.4], [-1.2, GROUND + .15, .9], [-.7, GROUND + 1.4, .1], [-.5, -8, -.1], [-1.7, -4.6, .5], [-1.85, -3.4, .75]], .13)); }
   g.add(tube([[2.18, -3.4, .75], [2.1, -4.3, .5], [.7, -5, -.5], [.36, -3, -1], [.36, 4, -1], [.36, leads.length ? Math.max(...leads) - .3 : py, -1]], .12)); return g;
 }
-export const OUT = { wide: p => ground(p || { saavs: 1 }) * 2, top: p => { const h = PANEL[p.pw.w][1]; return 5.6 + h * .84 + 3 + 11; }, bottom: GROUND - 2.6 };
+export const OUT = { wide: p => ground(p || { saavs: 1 }) * 2, top: p => { const h = (PANEL[p.pw.w] || PANEL[50])[1]; return 5.6 + h * .84 + 3 + 11; }, bottom: GROUND - 6 };

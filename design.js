@@ -1,7 +1,7 @@
 // The builder's rules: which parts a station needs, how they connect, the settings and the parts list.
 // No 3D here, so tests can read it.
 // Sources: Campbell Scientific manuals and CRBasic help for the CR6, CR350, CR310, AVW200, AM16/32B, CH201, CELL205 and RF407.
-export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray', depth: 29, stick: 1, serials: '', ant: 'omni', mant: 'in', panel: 'auto', scode: 'auto' };
+export const defaults = { saavs: 1, vwps: 2, link: 'cell', logger: 'auto', via: 'auto', every: 6, name: '', place: 'mcmurray', depth: 29, stick: 1, serials: '', ant: 'omni', mant: 'in', panel: 'auto', scode: 'auto', sys: 'cs', gw: 'new', gant: 'omni', gpanel: 'auto' };
 export const LIMITS = { saavs: 5, vwps: 32 };
 const C = { WHT: 0xf1f1ec, GRN: 0x2b8f4c, RED: 0xc5221f, BLK: 0x1b1c1e, BLU: 0x2b62b5, CLR: 0xbfc8cb, CREAM: 0xe9e2cf, GRY: 0x767d82, VWP: 0xb8262a, ORG: 0xd9771e, YEL: 0xd9b400 };
 export const colorName = Object.fromEntries(Object.entries({ WHT: 'White', GRN: 'Green', RED: 'Red', BLK: 'Black', BLU: 'Blue', CLR: 'Clear', CREAM: 'Cable', GRY: 'Cable', ORG: 'Orange', YEL: 'Yellow' }).map(([k, v]) => [C[k], v]));

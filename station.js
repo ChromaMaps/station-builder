@@ -11,14 +11,14 @@ export const mats = {
   grey: std(0x8e9599, .6), slot: std(0x0b0c0d, .9), led: std(0x46e07a, .4, 0, { emissive: 0x2bd566, emissiveIntensity: 1.6 }), yellow: std(0xe7b91c, .5), cream: std(0xe6dfcb, .55), tan: std(0xc9b58c, .6), block: std(0xb4babc, .55), ledRed: std(0xd8322a, .4, 0, { emissive: 0xc01810, emissiveIntensity: .8 }), casing: std(0xa3281f, .65)
 };
 
-function mesh(geo, mat, x = 0, y = 0, z = 0) {
+export function mesh(geo, mat, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m;
 }
-function box(w, h, d, mat, x, y, z, r = .05) {
+export function box(w, h, d, mat, x, y, z, r = .05) {
   const m = mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat, x, y, z);
   m.userData.edge = new THREE.BoxGeometry(w, h, d); return m;
 }
-function cyl(r, h, mat, x, y, z, axis = 'y', seg = 24) {
+export function cyl(r, h, mat, x, y, z, axis = 'y', seg = 24) {
   const g = new THREE.CylinderGeometry(r, r, h, seg); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2);
   return mesh(g, mat, x, y, z);
 }
@@ -26,18 +26,18 @@ export function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-function decal(w, h, draw, x, y, z, res = 220, bg = null) {
+export function decal(w, h, draw, x, y, z, res = 220, bg = null) {
   const t = canvasTex(Math.round(w * res), Math.round(h * res), (g, W, H) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); } draw(g, W, H); });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: !bg, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.position.set(x, y, z); m.receiveShadow = true; m.userData.noEdge = true; return m;
 }
-const words = (lines, color, align = 'left') => (g, W, H) => {
+export const words = (lines, color, align = 'left') => (g, W, H) => {
   g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle';
   // Text that would run off the part is made smaller until it fits
   lines.forEach(([t, size, y, x = align === 'center' ? .5 : .02]) => { const f = s => g.font = `600 ${s}px Arial, sans-serif`; f(size * H); const room = align === 'center' ? W * .86 : W * .98 - x * W, wide = g.measureText(t).width; if (wide > room) f(size * H * room / wide); g.fillText(t, x * W, y * H); });
 };
 // A row of screw terminals along x (or y). Three merged meshes, so it stays cheap.
-function terminals(n, pitch, mat, { depth = .22, height = .26, vertical = false } = {}) {
+export function terminals(n, pitch, mat, { depth = .22, height = .26, vertical = false } = {}) {
   const g = new THREE.Group(), a = [], b = [], c = [];
   for (let i = 0; i < n; i++) {
     const o = (i - (n - 1) / 2) * pitch, put = (geo, x, y, z) => geo.translate(vertical ? y : x, vertical ? x : y, z);
@@ -47,10 +47,10 @@ function terminals(n, pitch, mat, { depth = .22, height = .26, vertical = false 
   }
   g.add(mesh(mergeGeometries(a), mat), mesh(mergeGeometries(b), mats.steel), mesh(mergeGeometries(c), mats.slot)); return g;
 }
-const at = (o, x, y, z = 0) => (o.position.set(x, y, z), o);
+export const at = (o, x, y, z = 0) => (o.position.set(x, y, z), o);
 
 // Small terminal names. across: one per terminal along x. Otherwise stacked, top to bottom.
-const names = (list, pitch, across, x, y, z, size = .05) => decal(across ? pitch * list.length : .13, across ? .08 : pitch * list.length, (g, W, H) => { g.fillStyle = '#f0f0ec'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${size * 700}px Arial`; list.forEach((t, i) => across ? g.fillText(t, (i + .5) * W / list.length, H / 2) : g.fillText(t, W / 2, (i + .5) * H / list.length)); }, x, y, z, 700);
+export const names = (list, pitch, across, x, y, z, size = .05) => decal(across ? pitch * list.length : .13, across ? .08 : pitch * list.length, (g, W, H) => { g.fillStyle = '#f0f0ec'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${size * 700}px Arial`; list.forEach((t, i) => across ? g.fillText(t, (i + .5) * W / list.length, H / 2) : g.fillText(t, W / 2, (i + .5) * H / list.length)); }, x, y, z, 700);
 // A status light with its own colour and glow, so lights.js can blink it. name is part.light
 let glowTex;
 const light = (name, r, x, y, z, color = 0x3dff86) => {
