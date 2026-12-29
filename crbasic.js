@@ -39,12 +39,13 @@ export function blocks(p, every = 6) {
   if (p.cell && p.radio) b.init += `'This station passes the radio stations on to the modem\nSettings.IsRouter = -1\n`;
   return b;
 }
-const head = (p, every) => `'${p.model} station: ${[p.saavs && `${p.saavs} SAAV`, p.vwps && `${p.vwps} VWP`].filter(Boolean).join(', ') || 'health readings only'}. Written by StationPartPicker.\n'Check it in CRBasic Editor before it goes on a logger.\n`;
+const head = (p, every, own) => `'${p.model} station: ${[p.saavs && `${p.saavs} SAAV`, p.vwps && `${p.vwps} VWP`].filter(Boolean).join(', ') || 'health readings only'}. Written by StationPartPicker.\n'Check it in CRBasic Editor before it goes on a logger.\n${own ? "'The SAAV code is StationPartPicker's own. It has not run on a real SAAV yet. Bench test it first.\\n" : ''}`;
 const first = b => `Scan(15,Min,0,0)\n${pad(2, b.health)}NextScan\nSlowSequence\n`;
 // A whole program, for a station with no SAAV
-export function program(p, every = 6) {
-  const b = blocks(p, every);
-  return `${head(p, every)}SequentialMode\n\n${b.constants}\n${b.variables}\n${b.tables}\nBeginProg\n${pad(2, b.init)}${pad(2, b.scan ? first(b) : first(b).replace('SlowSequence\n', ''))}${b.scan ? `  Scan(${every},Hr,0,0)\n${pad(4, b.scan)}  NextScan\n` : ''}EndProg\n`.replace(/\n{3,}/g, '\n\n');
+// With s, the parts from ownsaav.js, it is a whole program for a station with one SAAV
+export function program(p, every = 6, s = null) {
+  const b = blocks(p, every); if (s) { for (const k of ['constants', 'variables', 'tables']) b[k] = s[k] + '\n' + b[k]; b.scan = s.scan + b.scan; }
+  return `${head(p, every, s)}${s ? '' : 'SequentialMode\n\n'}${b.constants}\n${b.variables}\n${b.tables}\n${s ? s.subs + '\n' : ''}BeginProg\n${pad(2, b.init)}${s ? pad(2, s.init) : ''}${pad(2, b.scan ? first(b) : first(b).replace('SlowSequence\n', ''))}${b.scan ? `  Scan(${every},Hr,0,0)\n${pad(4, b.scan)}  NextScan\n` : ''}EndProg\n`.replace(/\n{3,}/g, '\n\n');
 }
 const MARK = { constants: 'USER declared Constants', variables: 'USER declared Variables', tables: 'USER declared Data Tables', init: 'USER program initializations', scan: 'USER program code to execute in Main Scan Loop' };
 // Puts the blocks into a SAAV program. Returns { text, errors, warnings }

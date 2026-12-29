@@ -5,7 +5,7 @@ export const pack = c => JSON.stringify({ app: 'StationPartPicker', version: 2, 
 // Only known choices with allowed values get in. Anything else falls back to the default
 export function clean(s, options) {
   const c = { ...defaults }; if (s && typeof s === 'object') for (const k in defaults) if (typeof s[k] === typeof defaults[k]) c[k] = s[k];
-  for (const k of ['saavs', 'vwps']) c[k] = Math.min(Math.max(c[k] | 0, 0), LIMITS[k]); for (const k in options) if (!options[k].some(o => o[0] === c[k])) c[k] = defaults[k]; c.name = c.name.slice(0, 60); c.serials = c.serials.slice(0, 20000);
+  for (const k of ['saavs', 'vwps']) c[k] = Math.min(Math.max(c[k] | 0, 0), LIMITS[k]); for (const k in options) if (c[k] !== defaults[k] && !options[k].some(o => o[0] === c[k])) c[k] = defaults[k]; c.name = c.name.slice(0, 60); c.serials = c.serials.slice(0, 20000);
   for (const [k, hi] of [['depth', 200], ['stick', 5]]) c[k] = Number.isFinite(c[k]) ? Math.min(Math.max(c[k], 0), hi) : defaults[k]; return c;
 }
 export function unpack(text, options) {
