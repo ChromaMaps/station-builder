@@ -35,3 +35,4 @@ footer{position:relative;z-index:4;background:var(--go);color:var(--goink);paddi
 
 #look{position:absolute;z-index:2;left:calc(clamp(18px,3vw,44px) + 330px);top:20px;display:flex;border:1.5px solid #141414}#look button{border:0;background:none;color:#141414;min-height:45px;padding:0 14px;font:600 18px 'Archivo Narrow',Arial}#look button[aria-pressed=true]{background:#141414;color:#fff}#pwarn{margin:8px 0 0;padding:8px 10px;font-size:14px}
 @media(max-width:800px){#look{left:auto;right:12px;top:6px}#look button{min-height:44px;font-size:16px}#b.open #look{display:none}}
+#sheet p.after{margin:8px 0 18px}
