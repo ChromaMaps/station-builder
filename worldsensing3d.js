@@ -1,5 +1,6 @@
 // The Worldsensing system in 3D: the open loggers, the open gateway box and the whole site. 1 unit = 10 cm. Shapes follow photos of working stations.
 import { THREE, mats, mesh, box, cyl, decal, words, terminals, names, at, canvasTex } from './station.js';
+import { softShadow } from './shade.js';
 const std = (color, roughness = .6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const M = { alu: std(0xdcdeda, .5, .1), plate: std(0xc4c9cc, .35, .7), lime: std(0x45b04a, .5), cell: std(0x1c8a57, .45), pcb: std(0x1f8a4d, .5), glandGrey: std(0xc3c7c8, .55), white: std(0xf4f4f0, .6), victron: std(0x2f86c9, .45), blueCap: std(0x2d6fd0, .5), pipe: std(0x26282a, .6), redPipe: std(0xc6343d, .5), square: std(0xc4202b, .5), grey: std(0xc9cdd0, .6), gate: std(0xe4e5e1, .5), wood: std(0xb98a55, .9), zinc: std(0xaab0b2, .4, .7) };
 const C = { r: 0xc5221f, k: 0x1b1c1e, g: 0x2b8f4c, w: 0xf1f1ec, b: 0x2b62b5, s: 0xbfc8cb, y: 0x6d747a, sensor: 0xc2454a };
@@ -43,7 +44,7 @@ function opened(kind, used) {
 }
 function loggers(p) {
   const g = new THREE.Group(), rows = []; if (p.digs) rows.push(['dig', 0, p.digs, 'SAAV']); if (p.vws) rows.push([p.one ? 'one' : 'vw', Math.min(p.vwps, 5), p.vws, 'VWP']);
-  const gap = 2.75, top = (rows.length - 1) * gap / 2; rows.forEach(([k, used, n], i) => { const o = opened(k, used); o.position.set(1.15, top - i * gap - .02, 0); g.add(o); if (n > 1) g.add(decal(1.5, .34, words([[`x ${n}`, .9, .5]], '#141414'), -1.6, top - i * gap - .95, .02, 200)); }); return { g, w: 5.4, h: rows.length * gap - .1, y: .02, x: 0 };
+  const gap = 2.75, top = (rows.length - 1) * gap / 2; rows.forEach(([k, used, n], i) => { const o = opened(k, used); o.position.set(1.15, top - i * gap - .02, 0); const w = k === 'one' ? 1.15 : 2; o.add(softShadow([[0, 0, w, 1], [-w - .32, 0, w, 1]], { blur: .22, dx: .1, dy: -.17, strength: .36 })); g.add(o); if (n > 1) g.add(decal(1.5, .34, words([[`x ${n}`, .9, .5]], '#141414'), -1.6, top - i * gap - .95, .02, 200)); }); return { g, w: 5.4, h: rows.length * gap - .1, y: .02, x: 0 };
 }
 // The gateway box with its door open. The door hangs from hinges at the front edge of the box, so it stands level with the rim and the wires go over the rim
 function gateway(p) {
@@ -75,6 +76,7 @@ function gateway(p) {
   add(wire([[bx + .63, BY(0), .5], [bx + .92, BY(0) + .02, .52], [bx + .86, .64, .3], [bx - .6, .65, .26], [.25, .55, .8], [-.02, .1, 1.75], ...out(6).reverse(), [dx - 1.26, lane(6), f + .3], [dx - 1.62, -.12, f + .3], [dx - 1.72, .35, f + .24], [dx - 1.52, .65, f + .2]], C.r, .026), 'injector');
   add(wire([[dx - .08, .45, f + .16], [dx + .02, .5, f + .16], [dx + .05, .85, f + .15], [dx + .02, 1.15, f + .14], [dx - .09, 1.22, f + .14]], C.k, .04), 'surge'); add(wire([[dx - .09, 1.45, f + .14], [dx + .03, 1.55, f + .16], [dx + .2, 1.9, f + .2], [dx + 1.1, 1.98, f + .2], [-.95, 1.95, f + .22], [-.47, 1.92, 2.2], [-.18, 1.9, 2.08], [.05, 1.88, 1.5], [bx - 1.62, GY + .32, .65], [bx - 1.36, GY + .3, .5]], C.k, .045), 'surge');
   if (p.omni) { add(wire([[bx + 1.5, GY - .3, .5], [bx + 1.72, GY - .4, .5], [bx + 1.83, .6, .45], [bx + 1.83, -2.0, .45], [bx + 1.75, -2.36, .45], [bx + 1.45, -2.5, .45], [bx + 1.4, -3.4, .42]], C.k, .055), 'wsomni'); add(gland(bx + 1.4, -H / 2, .45)); } add(gland(.35, -H / 2, .44)); add(gland(.64, -H / 2, .44));
+  g.add(softShadow([[bx, 0, W, H], [dx, 0, W, H]], { blur: .5, dx: .2, dy: -.36 }));
   return { g, w: 10.4, h: 7, y: -.25, x: -.45 };
 }
 let cells;
