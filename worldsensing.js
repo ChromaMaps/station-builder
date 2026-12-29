@@ -41,13 +41,13 @@ export function shoppingWS(p) {
   if (p.digs) { a(p.digs, 'LS-G6-DIG-2 logger', WS, 'North America radio, 902 to 928 MHz'); a(p.digs, `SAAV, ${p.segs} segments`, 'Measurand', '0.5 m segments'); a(p.digs, 'SAAV casing cap', 'Measurand', 'Closes the top and lets the cable out'); }
   if (p.vws) a(p.vws, p.one ? 'LS-G6-VW-1M logger' : 'LS-G6-VW logger, 5 channel', WS, 'North America radio, 902 to 928 MHz');
   const cells = p.digs * 4 + p.vws * (p.one ? 1 : 4); if (cells) a(cells, 'LSH14 lithium cell, 3.6 V, C size', 'Saft', p.one && !p.digs ? 'One in the logger' : 'Four in each logger, one in a 1-channel logger');
-  if (p.digs + p.vws) { a(p.digs + p.vws, 'Logger mounting plate', WS, 'Bolts to a pole or steel casing'); a(1, 'USB cable for the loggers', WS, 'Phone to logger, for setup'); }
-  if (p.vws) a(p.vws, 'Steel casing with a locking lid', 'Any', 'Cable glands in the side'); if (p.digs) a(p.digs, 'Logger pole', 'Any', 'Next to the SAAV');
+  if (p.digs + p.vws) { a(p.digs + p.vws, 'Logger mounting plate', WS, 'Clamps to the SAAV casing, bolts to a steel one'); a(1, 'USB cable for the loggers', WS, 'Phone to logger, for setup'); }
+  if (p.vws) a(p.vws, 'Steel casing with a locking lid', 'Any', 'Cable glands in the side'); if (p.digs) { a(p.digs * 2, 'Hose clamp', 'Any', 'Holds the plate on the SAAV casing'); a(p.digs, 'Marker pole', 'Any', 'Red and white, to find the hole under snow'); }
   if (!p.gw) return r;
-  a(1, '4G Rugged Gateway, 915 MHz', WS, 'LoRa radio and modem in one'); a(1, 'SIM card', 'Your provider', 'Mini-SIM size'); if (p.omni) { a(1, '915 MHz omni antenna', 'Any', 'Tall one, on its own pole'); a(1, 'Antenna cable and surge protector', 'Any'); a(1, 'Antenna pole', 'Any'); }
+  a(1, '4G Rugged Gateway, 915 MHz', WS, 'LoRa radio and modem in one'); a(1, 'SIM card', 'Your provider', 'Mini-SIM size'); if (p.omni) { a(1, '915 MHz omni antenna', 'Any', 'Tall one, clamped to the top of the pole'); a(1, 'Antenna cable and surge protector', 'Any'); }
   a(1, 'TP-DCDC-1248 PoE injector', 'Tycon', '12 V in, 48 V out on the network cable'); a(1, 'Ethernet surge protector', 'Any', 'For 48 V PoE'); a(2, 'Outdoor network cable', 'Any', 'Shielded');
   a(1, 'SmartSolar MPPT 100/15', 'Victron'); a(1, `12 V AGM battery, ${p.pw.ah} Ah`, 'Any', 'Deep cycle'); a(2, `Solar panel, ${p.pw.w} W`, 'Any', 'Wire the two in series'); a(1, 'Panel mount for two', 'Any');
-  a(1, 'DC breaker, 15 A', 'Any', 'Solar side. Rated for at least 100 V DC'); a(1, 'DC breaker, 2 A', 'Any', 'Gateway side'); a(1, 'Battery fuse and holder', 'Any', 'At the battery'); a(1, 'Fibreglass enclosure', 'Any', 'Metal blocks the radio'); a(1, 'Pole and base plate', 'Any'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed'); return r;
+  a(1, 'DC breaker, 15 A', 'Any', 'Solar side. Rated for at least 100 V DC'); a(1, 'DC breaker, 2 A', 'Any', 'Gateway side'); a(1, 'Battery fuse and holder', 'Any', 'At the battery'); a(1, 'Fibreglass enclosure', 'Any', 'Metal blocks the radio'); a(1, 'Steel pole', 'Any', 'Set in the ground, or on a base plate'); a(1, 'Pole brackets and hose clamps', 'Any', 'For the box and the antenna'); a(1, 'Ground rod and lug', 'Any', 'Not drawn, still needed'); return r;
 }
 export function settingsWS(p) {
   const s = [];
@@ -63,5 +63,5 @@ export const partTextWS = p => ({
   cells: ['Lithium cells', 'Saft LSH14, 3.6 V. They sit in the lid and last for years. Never recharge them.'], gateway: ['4G gateway', 'Listens to every logger by LoRa radio and sends the data home over 4G. Always on.'],
   breakers: ['Breakers', '15 A for the solar panels and 2 A for the gateway. Turn the solar one off first when you work inside.'], wsbattery: ['Battery', `${p.pw.battery || ''} AGM. Runs the gateway about ${Math.floor(p.pw.dark || 0)} days with no sun.`], mppt: ['Charge controller', 'Victron SmartSolar 100/15. Shows the battery and solar on your phone.'],
   injector: ['PoE injector', 'Turns 12 V into the 48 V the gateway takes through its network cable.'], surge: ['Surge protector', 'Guards the network cable between the injector and the gateway.'], wspanel: ['Solar panels', 'Face south and tilt 60\u00b0 or more. Wire the two in series.'], wsomni: ['Omni antenna', 'Hears loggers in every direction. Higher is better.'],
-  saacap: ['SAAV', 'The green cap closes the casing. The cable goes to the logger.'], vcasing: ['VWP casing', 'Steel, with a lid that locks. The VWP cables come out through glands.'], wsbox: ['Gateway box', 'Fibreglass, so the radio gets out. Press Gateway to see inside.']
+  saacap: ['SAAV', 'The green cap closes the casing. The logger clamps on below it, and spare cable hangs in a coil.'], vcasing: ['VWP casing', 'Steel, with a lid that locks. The VWP cables come out through glands.'], wsbox: ['Gateway box', 'Fibreglass, so the radio gets out. Press Gateway to see inside.']
 });
