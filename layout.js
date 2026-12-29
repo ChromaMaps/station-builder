@@ -1,5 +1,6 @@
 // Where each part sits and how each wire runs. No 3D here, so tests can check that every wire end lands on its terminal.
 // Units: 1 = 10 cm. x right, y up, z towards the door. Terminal order on the parts is simplified.
+import { tops } from './design.js';
 const SIZE = { saa: .44, saa5: .5, avw: .54, mux: .54 };
 const LOGX = { cr6: -.92, cr350: -1.25, cr310: -1.25 };
 export const PIN = {
@@ -8,7 +9,7 @@ export const PIN = {
   cr350: { top: [], bottom: ['COM3 Tx', 'COM3 Rx', 'G1', 'C1', 'SW12-1', 'G2', 'G3', '+', '-'], pitch: .108, half: .52, w: 1.6, rs: .52, ant: [.66, .57] },
   cr310: { top: [], bottom: ['C1', 'C2', 'G1', 'SW12', 'G2', 'G3', '+', '-'], pitch: .108, half: .52, w: 1.6, rs: .52, ant: [.66, .57] }
 };
-const LY = 1.95, GAP = .2, LEFT = -2.2, RAIL = [.62, -.3], CH = [1.62, -.08], BAT = [1.02, -2.02], k = .85;
+const LY = 1.95, GAP = .2, LEFT = -2.2, RAIL = [.73, -.3], CH = [1.62, -.08], BAT = [1.1, -2.02], k = .85;
 
 export function layout(p, conns) {
   const place = {}, T = {}, P = PIN[p.logger], lx = LOGX[p.logger];
@@ -17,12 +18,12 @@ export function layout(p, conns) {
   T['logger.RS232'] = [lx + P.rs, LY - P.half + .16, .56]; if (P.cs) T['logger.CSIO'] = [lx + P.cs, LY - P.half + .16, .56]; T['logger.ANT'] = [lx + P.ant[0], LY + P.ant[1], .3];
   // Sensor modules, left to right, with a gap before each for wires
   const cols = [p.saa && ['saa', p.saavs > 1 ? SIZE.saa5 : SIZE.saa], p.via === 'avw200' && ['avw', SIZE.avw], ...Array.from({ length: p.muxes }, (_, i) => ['mux' + (i + 1), SIZE.mux])].filter(Boolean); let x = LEFT; const gap = {};
-  cols.forEach(([n, w]) => { gap[n] = x; x += GAP; place[n] = [x + w / 2, n === 'saa' ? (p.saavs > 1 ? -.35 : -.1) : -.45]; x += w; }); gap.end = x;
+  cols.forEach(([n, w], i) => { gap[n] = x; x += GAP + (cols[i - 1]?.[0] === 'avw' ? .06 : 0) + (n === 'avw' && !p.muxes ? .14 : 0); /* the AVW200 sends more wires to its right */ place[n] = [x + w / 2, n === 'saa' ? (p.saavs > 1 ? -.35 : -.1) : -.45]; x += w; }); gap.end = x;
   const row = (part, names, x0, y0, z, dy) => names.forEach((n, i) => T[`${part}.${n}`] = [place[part][0] + x0, place[part][1] + y0 + dy * i, z]);
   if (p.saa) { if (p.saavs > 1) { row('saa', ['12V', 'G', 'TX', 'RX'], .0, .74, 1.0, -.075); for (let i = 1; i <= 5; i++) row('saa', ['A', 'B', '12', 'G', 'S'].map(n => i + n), .0, .4 - (i - 1) * .28, 1.0, -.045); } else { row('saa', ['12V', 'G', 'TX', 'RX'], .02, .336, 1.0, -.088); row('saa', ['1A', '1B', '112', '1G', '1S'], .02, -.184, 1.0, -.088); } }
   if (place.avw) { row('avw', ['1S', '1V+', '1V-', '1T+', '1T-', '2S', '2V+', '2V-', '2T+', '2T-', 'C1', 'C2', 'C3'], -.06, .8595, 1.12, -.083); row('avw', ['12V', 'G'], -.06, -.7585, 1.12, -.083); T['avw.RS232'] = [place.avw[0] - .06, place.avw[1] - .5, 1.12]; }
   for (let m = 1; m <= p.muxes; m++) { const n = 'mux' + m, [mx, my] = place[n]; ['12V', 'G', 'CLK', 'RES', 'OH', 'OL', 'EH', 'EL'].forEach((t, i) => T[`${n}.${t}`] = [mx - .21 + i * .06, my + .98, .74]); for (let ch = 1; ch <= 16; ch++) { const left = ch <= 8, y = my + .72 - ((ch - 1) % 8) * .225; [`${2 * ch - 1}H`, `${2 * ch - 1}L`, `${2 * ch}H`, `${2 * ch}L`, `${2 * ch - 1}S`].forEach((t, j) => T[`${n}.${t}`] = [mx + (left ? -.17 : .17), y - j * .036, .74]); } }
-  const rl = (n, dx, y) => T['rail.' + n] = [RAIL[0] + dx * k, RAIL[1] + y * k, .5]; rl('12V a', -.215, .24); rl('12V b', -.09, .24); rl('12V c', -.185, .24); rl('12V d', -.06, .24); rl('12V in', -.2, -.24); rl('F1 top', .065, .29); rl('F1 bottom', .065, -.29); rl('F2 top', .205, .29); rl('F2 bottom', .205, -.29);
+  const rl = (n, dx, y) => T['rail.' + n] = [RAIL[0] + dx * k, RAIL[1] + y * k, .5]; tops(p).forEach((n, i, a) => rl('12V ' + n, -.075 - (a.length - 1 - i) * .125, .24)); rl('12V in', -.075, -.24); rl('F1 top', .065, .29); rl('F1 bottom', .065, -.29); rl('F2 top', .205, .29); rl('F2 bottom', .205, -.29);
   ['TX', 'RX', 'COM G', 'G', '12V', '12V-2'].forEach((n, i) => T['charger.' + n] = [CH[0], CH[1] + .55 - i * .088, .8]); ['DC IN 1', 'G1', 'DC IN 2', 'G2'].forEach((n, i) => T['charger.' + n] = [CH[0], CH[1] - .19 - i * .088, .8]); T['charger.BAT+'] = [CH[0] - .06, CH[1] - .66, .82]; T['charger.BAT-'] = [CH[0] + .02, CH[1] - .66, .82];
   T['battery.+'] = [BAT[0] - .8 * k, BAT[1] + .94 * k, .9]; T['battery.-'] = [BAT[0] + .8 * k, BAT[1] + .94 * k, .9]; place.rail = RAIL; place.charger = CH; place.battery = BAT;
   if (p.modem) { place.modem = [1.32, 1.72]; T['modem.CSIO'] = [1.36, 1.32, 1.0]; T['modem.ANT'] = [1.42, 2.46, .5]; }
@@ -50,7 +51,7 @@ export function layout(p, conns) {
     const [pa, na] = c.a.split('.'), t = T[c.a];
     if (pa === 'saa') { const [gx, gz] = col('saa'), end = c.b.startsWith('rail') ? null : c.b, [y, z] = lane(gx, T[c.b][0]); push(c, [t, [gx, t[1], t[2]], [gx, t[1], gz], [gx, y, gz], [gx, y, z], ...(end ? down(c.b, y, z) : [[T[c.b][0], y, z], [T[c.b][0], .02, z], [T[c.b][0], .02, .5]]), T[c.b]], .0135); }
     else if (/^mux/.test(pa) && c.kind === 'wire') { const [y, z] = lane(t[0], T[c.b][0]); push(c, [t, [t[0], .8, t[2] + .04], [t[0], .8, z], [t[0], y, z], ...(c.b.startsWith('logger') ? down(c.b, y, z) : [[T[c.b][0], y, z], [T[c.b][0], .02, z], [T[c.b][0], .02, .5]]), T[c.b]], .0135); }
-    else if (pa === 'avw') { const nx = cols[cols.findIndex(q => q[0] === 'avw') + 1]?.[0] ?? 'end', [gx, gz] = col(nx), [y, z] = lane(gx, T[c.b][0]), f = c.kind === 'cable'; push(c, [t, [t[0], t[1], t[2] + (f ? .12 : 0)], [gx, t[1], t[2] + (f ? .12 : 0)], [gx, t[1], gz], [gx, y, gz], [gx, y, z], ...down(c.b, y, z), T[c.b]], f ? .026 : .0135); }
+    else if (pa === 'avw') { const [gx, gz] = col('avw'), [y, z] = lane(gx, T[c.b][0]), f = c.kind === 'cable'; push(c, [t, [t[0], t[1], t[2] + (f ? .12 : 0)], [gx, t[1], t[2] + (f ? .12 : 0)], [gx, t[1], gz], [gx, y, gz], [gx, y, z], ...down(c.b, y, z), T[c.b]], f ? .026 : .0135); }
   }
   // Multiplexer signal wires, as one jacket each
   for (let m = 1; m <= p.muxes; m++) {
@@ -68,8 +69,8 @@ export function layout(p, conns) {
     else if (name.startsWith('VWP')) {
       const i = +name.slice(4), to = list[0].b.split('.')[0];
       if (to === 'logger') { const x = -2.4 + (i - 1) * .055, top = LY + .76 + (i - 1) * .055, us = list.map(c => T[c.b]), cx = (us[0][0] + us[3][0]) / 2; gland(-2.22); const e = [cx, LY + .68, .74]; jacket(name, 'VWP', [[x, -3.2, .75], [x, -2.75, .75], [x, -2.75, .2], [x, top, .2], [x, top, .74], [cx, top, .74], e], .022, VWP); list.forEach((c, j) => push(c, [e, [us[j][0], LY + .58, .74], us[j]], .0105)); }
-      else if (to === 'avw') { gland(gap.avw + .1); sensor(name, list, gap.avw + .05 + (i - 1) * .07, .8, .026, VWP, 'VWP', 1.14); }
-      else { const ch = (i - 1) % 16, right = ch > 7, m = to, nx = right ? cols[cols.findIndex(q => q[0] === m) + 1]?.[0] ?? 'end' : m, off = right && nx !== 'end' ? .115 : right ? .03 : .03, g = gap[nx] + off + (ch % 4) * .024; gland(gap[nx] + .1); sensor(name, list, g, .3 + Math.floor((ch % 8) / 4) * .06 + (right ? .14 : 0), .0125, VWP, 'VWP', .76); }
+      else if (to === 'avw') { gland(gap.avw + .24); sensor(name, list, gap.avw + .21 + (i - 1) * .06, .8, .026, VWP, 'VWP', 1.14); }
+      else { const ch = (i - 1) % 16, right = ch > 7, m = to, nx = right ? cols[cols.findIndex(q => q[0] === m) + 1]?.[0] ?? 'end' : m, off = right ? .03 : nx === 'mux1' && place.avw ? .15 : .085, /* next to its own multiplexer, so fans do not cross */ g = gap[nx] + off + (ch % 4) * .024; gland(gap[nx] + .1); sensor(name, list, g, .3 + Math.floor((ch % 8) / 4) * .06 + (right ? .14 : 0), .0125, VWP, 'VWP', .76); }
     } else { gland(2.18); const s = { 'Solar panel.+': 2.106, 'Solar panel.-': 2.074 }; jacket(name, 'Power', [[2.09, -3.2, .75], [2.09, -2.72, .75], [2.09, -2.72, .16], [2.09, -.75, .16]], .03, 0x767d82); list.forEach(c => { const t = T[c.b]; push(c, [[s[c.a], -.76, .16], [s[c.a], t[1], .16], [1.93, t[1], .16], [1.93, t[1], .86], [t[0], t[1], .86], t], .0135); }); }
   }
   // Power, on the right

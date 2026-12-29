@@ -3,6 +3,10 @@
 export const SEG = .5;
 // The segment next to the cable has no sensor, so a 30 m string has 59
 export const segments = c => Math.max(0, Math.floor((c.depth + c.stick) / SEG + 1e-6) - 1);
+// Every SAAV hole with its own depth and stick-up. The first is in c, the rest in c.more. A hole with no numbers yet gets the ones before it
+export function holes(c) {
+  const list = []; for (let i = 0; i < c.saavs; i++) { const q = i ? c.more?.[i - 1] ?? list[i - 1] : c; list.push({ depth: q.depth, stick: q.stick, segs: segments(q) }); } return list;
+}
 // Serial numbers from a list, a table or a whole program, in order, each one once
 export function serials(text) {
   const t = String(text || ''), p = [...t.matchAll(/^[ \t]*SERIAL_NUMS\(1,\s*(\d+)\)\s*=\s*(\d+)/gim)].map(m => [+m[1], m[2]]).filter(m => +m[1] >= 66000).sort((a, b) => a[0] - b[0]).map(m => m[1]);

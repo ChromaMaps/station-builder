@@ -146,12 +146,13 @@ export const makers = {
     g.add(decal(.4, .2, words([['RF407', .5, .35], ['RADIO', .28, .78]], '#e4e7e7'), .02, .12, .302, 320), light('radio.data', .024, .15, -.14, .304)); return g;
   },
   // Terminal blocks and fuse holders on a DIN rail: tan end stops, two grey 12 V blocks with a red link, two black fuse holders
-  fuses() {
-    const g = new THREE.Group();
-    g.add(box(1.3, .3, .05, mats.steel, 0, 0, .04, .01), box(1.3, .04, .1, mats.steel, 0, .13, .07, .01), box(1.3, .04, .1, mats.steel, 0, -.13, .07, .01));
-    [-.31, .36].forEach(x => g.add(box(.08, .5, .34, mats.tan, x, 0, .26, .015)));
-    [-.2, -.075].forEach(x => { g.add(box(.115, .66, .4, mats.block, x, 0, .29, .015)); [.24, -.24].forEach(y => g.add(cyl(.032, .02, mats.steel, x, y, .495, 'z', 10))); g.add(decal(.1, .075, words([['12V', .8, .54]], '#222', 'center'), x, .135, .494, 700, '#fff')); });
-    g.add(box(.2, .045, .03, mats.red, -.1375, 0, .5, .005));
+  // n is how many grey 12 V blocks there are. More of them go on the left
+  fuses(n = 2) {
+    const g = new THREE.Group(), xs = Array.from({ length: n }, (_, i) => -.075 - (n - 1 - i) * .125), end = xs[0] - .11, l = .36 - end + .63;
+    [[.3, .05, 0, .04], [.04, .1, .13, .07], [.04, .1, -.13, .07]].forEach(([h, d, y, z]) => g.add(box(l, h, d, mats.steel, (end + .36) / 2 - .025, y, z, .01)));
+    [end, .36].forEach(x => g.add(box(.08, .5, .34, mats.tan, x, 0, .26, .015)));
+    xs.forEach(x => { g.add(box(.115, .66, .4, mats.block, x, 0, .29, .015)); [.24, -.24].forEach(y => g.add(cyl(.032, .02, mats.steel, x, y, .495, 'z', 10))); g.add(decal(.1, .075, words([['12V', .8, .54]], '#222', 'center'), x, .135, .494, 700, '#fff')); });
+    g.add(box(xs[n - 1] - xs[0] + .075, .045, .03, mats.red, (xs[0] + xs[n - 1]) / 2, 0, .5, .005));
     [.065, .205].forEach(x => g.add(box(.125, .72, .4, mats.black, x, 0, .29, .015), box(.075, .3, .1, mats.dark, x, .02, .52, .02), cyl(.028, .02, mats.steel, x, .29, .495, 'z', 10), cyl(.028, .02, mats.steel, x, -.29, .495, 'z', 10)));
     return g;
   },

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { defaults, plan, shopping, lengths, tops } from '../design.js';
+import { holes } from '../saav.js';
+import { power } from '../power.js';
+import { planWS, settingsWS, shoppingWS } from '../worldsensing.js';
+import { pack, unpack, clean } from '../saved.js';
+const more = [{ depth: 9, stick: .5 }, { depth: 99, stick: 1 }], C = { ...defaults, saavs: 3, more };
+test('each SAAV has its own segments', () => { assert.deepEqual(holes(C).map(h => h.segs), [59, 18, 199]); assert.deepEqual(holes({ ...defaults, saavs: 0 }), []); assert.deepEqual(holes({ ...defaults, saavs: 2 }).map(h => h.segs), [59, 59]); });
+test('the parts list has a line for each length', () => { const p = plan(C); p.holes = holes(C); assert.deepEqual(lengths(p), [[59, 1], [18, 1], [199, 1]]); assert.equal(shopping(p).filter(q => /^SAAV, /.test(q.name)).length, 3); });
+test('longer SAAVs use more power', () => { const mA = m => { const c = { ...C, more: m }, p = plan(c); p.holes = holes(c); return power(p, c).mA; }; assert.ok(mA(more) > mA([{ depth: 9, stick: .5 }, { depth: 9, stick: .5 }])); });
+test('Worldsensing checks and lists every SAAV', () => { const p = planWS(C, 59, holes(C)), t = JSON.stringify([settingsWS(p), shoppingWS(p), p.pw.lives]); for (const s of ['find 18', 'find 199', 'SAAV, 18 segments', 'SAAV logger 3']) assert.ok(t.includes(s), s); assert.equal(p.bad, false); const b = { ...C, more: [{ depth: 120, stick: 1 }, more[1]] }; assert.equal(planWS(b, 59, holes(b)).bad, true); });
+test('depths are saved, an old file still opens, and bad values do not get in', () => { const o = {}; assert.deepEqual(unpack(pack(C), o).more, more); const old = clean({ saavs: 3, depth: 40 }, o); assert.deepEqual(old.more, []); assert.deepEqual(holes(old).map(h => h.depth), [40, 40, 40]); assert.deepEqual(clean({ depth: 30, stick: 1, more: [{ depth: 'x', stick: 99 }, null, {}, {}, {}, {}] }, o).more, [{ depth: 30, stick: 5 }, ...Array(3).fill({ depth: 30, stick: 1 })]); assert.equal(defaults.more.length, 0); });
+test('every 12 V wire has a clamp', () => { assert.deepEqual(tops(plan({ ...defaults, saavs: 1, vwps: 32 })), ['a', 'c', 'd', 'b']); assert.deepEqual(tops(plan({ ...defaults, saavs: 0, vwps: 1 })), ['b']); });

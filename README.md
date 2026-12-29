@@ -6,6 +6,8 @@ Choose the SAAVs, the VWPs and how data gets home. The builder picks the Campbel
 
 **Two systems:** the switch at the bottom changes between a Campbell station and a Worldsensing one. Worldsensing uses small battery radio loggers at the hole and one solar powered 4G gateway. It needs no logger code, so the Setup panel replaces it. Its rules come from Worldsensing, Victron and Tycon data sheets.
 
+**More than one SAAV:** each has its own depth and stick-up. The full code is for one SAAV so far.
+
 **SAAV code:** type the borehole depth and stick-up, and paste the SAAV's segment serial numbers. The tool writes the whole program for one SAAV up to 100 m. `ownsaav.js` has our own SAAV code. It is new and has not run on a real SAAV yet. You can also pick Measurand's code, which is not in this repository: open any existing SAAV station program once. It is read in the browser, cleaned of names and serial numbers, and not sent anywhere.
 
 **Try it:** https://chromamaps.github.io/station-builder/

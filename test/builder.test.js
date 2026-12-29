@@ -14,7 +14,7 @@ test('every wire lands on its terminal, for every station', () => {
   for (const saavs of [0, 1, 2, 5]) for (const vwps of [0, 1, 2, 3, 4, 9, 16, 17, 32]) for (const link of ['none', 'radio', 'cell', 'both']) for (const logger of ['auto', 'cr6', 'cr350', 'cr310']) for (const via of ['auto', 'avw200']) {
     const p = P({ saavs, vwps, link, logger, via }), c = connections(p), L = layout(p, c), id = JSON.stringify({ saavs, vwps, link, logger, via });
     for (const k of c) { const ends = L.wires.filter(w => !w.jacket && w.a === k.a && w.b === k.b).flatMap(w => [w.path[0], w.path.at(-1)]); for (const t of [k.a, k.b]) assert.ok(L.T[t] ? ends.some(e => near(e, L.T[t])) : /^(SAAV|VWP|Solar|Antenna)/.test(t), `${id} ${k.a} to ${k.b}`); }
-    const used = c.map(k => k.b).filter(t => /^logger\.(C|U|COM|SW)/.test(t) && t !== 'logger.U1'); assert.equal(new Set(used).size, used.length, id + ' uses a terminal twice');
+    const used = c.map(k => k.b).filter(t => /^logger\.(C|U|COM|SW|G)|^rail/.test(t) && t !== 'logger.U1'); assert.equal(new Set(used).size, used.length, id + ' uses a terminal twice');
   }
 });
 test('multiplexers are switched on before reading and off after', () => { const t = program(P({ saavs: 0, vwps: 20 })); for (const r of ['U2', 'U11']) assert.ok(t.indexOf(`PortSet(${r},1)`) > 0 && t.indexOf(`PortSet(${r},0)`) > t.indexOf(`PortSet(${r},1)`)); });

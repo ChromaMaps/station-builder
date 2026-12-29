@@ -10,7 +10,7 @@ export function power(p, c) {
   const rows = [], a = (name, mA) => rows.push([name, mA]), reads = 24 / c.every;
   a(p.L.name + ' logger', p.small ? 1.5 : 3); a('CH201', .3);
   if (p.cell) a('CELL205 modem, always on', 15); if (p.radio) a('RF407 radio, 1 second mode', 3);
-  if (p.saavs) { a(p.saa + ', always on', 36); a('SAAV readings', p.saavs * reads * (p.segs || SEGMENTS) * 2 * ((p.segs || SEGMENTS) * .5) / 86400); }
+  if (p.saavs) { a(p.saa + ', always on', 36); a('SAAV readings', (p.holes ?? Array.from({ length: p.saavs }, () => p)).reduce((t, h) => { const n = h.segs || SEGMENTS; return t + n * 2 * (n * .5); }, 0) * reads / 86400); }
   if (p.vwps) a('VWP readings' + (p.via === 'avw200' ? ' and AVW200' : ''), (p.via === 'avw200' ? .3 : 0) + p.muxes * .21 + reads * p.vwps * 3 * 40 / 86400);
   const mA = rows.reduce((s, r) => s + r[1], 0), day = mA * 24 / 1000, needAh = mA * RESERVE_H / 1000 / DEPTH / COLD, [bn, ah] = size(needAh, BATT);
   const needW = day * 12 * CHARGE_LOSS / (PLACES[c.place][1] / 31 * SNOW), [sn, w] = c.panel && c.panel !== 'auto' ? [1, +c.panel] : size(needW, PANEL);
