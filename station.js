@@ -276,3 +276,5 @@ export function addEdges(root, color, layer = 1) {
   todo.forEach(o => { o.userData.done = true; const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.userData.edge || o.geometry, 28), mk(color)); l.layers.set(layer); o.add(l); });
 }
 export { THREE };
+// A wire through smooth points, which are close together in bends and wide apart on straight runs
+export class Line extends THREE.Curve { constructor(pts) { super(); this.p = pts.map(q => new THREE.Vector3(...q)); } getPointAt(t, o = new THREE.Vector3()) { const n = this.p.length - 1, f = Math.min(Math.max(t, 0), 1) * n, i = Math.min(Math.floor(f), n - 1); return o.lerpVectors(this.p[i], this.p[i + 1], f - i); } getPoint(t, o) { return this.getPointAt(t, o); } getTangentAt(t, o = new THREE.Vector3()) { const n = this.p.length - 1, i = Math.round(t * n); return o.subVectors(this.p[Math.min(i + 1, n)], this.p[Math.max(i - 1, 0)]).normalize(); } }

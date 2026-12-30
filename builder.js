@@ -1,6 +1,7 @@
 // The builder: pick sensors, watch the box pack itself, take the code.
+import { smooth } from './smooth.js';
 import { softShadow } from './shade.js';
-import { THREE, buildStation, makers } from './station.js';
+import { THREE, buildStation, makers, Line } from './station.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { plan, connections, shopping as shoppingCS, settings as settingsCS, partText as partTextCS, defaults, LIMITS, colorName, tops } from './design.js';
 import { planWS, connectionsWS, shoppingWS, settingsWS, partTextWS } from './worldsensing.js';
@@ -59,7 +60,6 @@ export function openBuilder(onBack) {
 
   // Parts and wires, kept between changes so only what changed moves
   const parts = {}, wires = new Map(), glandMesh = [], leaving = []; const inBox = p => p.cell && p.small && p.mant !== 'omni' && p.mant !== 'yagi'; const MAKE = p => ({ logger: [p.model + (inBox(p) ? ' in' : ''), () => { const P = PIN[p.logger], g = makers.logger(p.model, P, P.w, P.half, p.radio || (p.cell && p.small)); if (inBox(p)) { const a = makers.whip(); a.position.set(P.ant[0], P.ant[1], P.ant[2] ?? .3); g.add(a); } return g; }], saa: [p.saa, () => p.saavs > 1 ? makers.saa5() : makers.saa232()], avw: ['avw', makers.avw200], mux1: ['mux', makers.mux], mux2: ['mux', makers.mux], modem: p.mant === 'omni' || p.mant === 'yagi' ? ['modem', makers.cell205] : ['modem in', () => { const g = makers.cell205(), a = makers.whip(); a.position.set(.1, .74, .5); g.add(a); return g; }], charger: ['ch', makers.charger], rail: ['rail' + tops(p).length, () => makers.fuses(Math.max(2, tops(p).length))], battery: ['bat' + p.pw.battery, () => makers.battery('12 V  ' + p.pw.battery)] });
-  const curve = pts => { const P = pts.map(q => new THREE.Vector3(...q)), path = new THREE.CurvePath(); let a = P[0].clone(); for (let i = 1; i < P.length; i++) { if (i === P.length - 1) { path.add(new THREE.LineCurve3(a, P[i])); break; } const u = P[i - 1].clone().sub(P[i]), v = P[i + 1].clone().sub(P[i]), k = Math.min(.05, u.length() * .48, v.length() * .48), s = P[i].clone().addScaledVector(u.normalize(), k), e = P[i].clone().addScaledVector(v.normalize(), k); path.add(new THREE.LineCurve3(a, s)); path.add(new THREE.QuadraticBezierCurve3(s, P[i], e)); a = e; } return path; };
   const drop = o => { o.traverse(m => { m.geometry?.dispose(); }); box.remove(o); };
   const drop2 = o => { o.traverse(m => { m.geometry?.dispose(); if (m.material?.map) { m.material.map.dispose(); m.material.dispose(); } }); box.remove(o); }; let outside = {};
   const clearWS = () => { stage.traverse(m => { m.geometry?.dispose(); if (m.material?.map && m.material.transparent) { m.material.map.dispose(); m.material.dispose(); } }); stage.clear(); };
@@ -75,7 +75,7 @@ export function openBuilder(onBack) {
     for (const k in parts) if (!L.place[k] || parts[k].key !== make[k][0]) { leaving.push(parts[k]); delete parts[k]; }
     for (const k in L.place) { const [x, y] = L.place[k]; if (!parts[k]) { const g = make[k][1](); if (k === 'rail' || k === 'battery') g.scale.setScalar(.85); g.traverse(o => o.userData.part = k); g.position.set(x, y, 5); g.visible = false; box.add(g); parts[k] = { g, key: make[k][0], wait: calm ? 0 : n++ * .07, lights: [] }; g.traverse(o => { if (o.userData.light) parts[k].lights.push({ name: o.userData.light, set: o.userData.set, v: 0 }); }); } parts[k].to = [x, y, .03]; }
     const kept = new Set(); L.wires.forEach((w, i) => { const id = w.id + (w.second ? '2' : w.half ? '1' : ''), sig = JSON.stringify(w.path) + w.color; kept.add(id); const old = wires.get(id); if (old?.sig === sig) { old.w = w; return; } if (old) drop(old.m);
-      const seg = 24 + w.path.length * 9, m = new THREE.Mesh(new THREE.TubeGeometry(curve(w.path), seg, w.r, w.r > .02 ? 8 : 6), new THREE.MeshStandardMaterial({ color: w.color, roughness: .5 })); m.castShadow = w.r > .025; m.receiveShadow = true; m.userData.wire = id; m.visible = calm; box.add(m); wires.set(id, { m, w, sig, on: calm ? 1 : -.7 - (w.jacket ? 0 : .35) - i * .006, full: m.geometry.index.count }); });
+      const pts = smooth(w.path, w.r > .03 ? .17 : .13), m = new THREE.Mesh(new THREE.TubeGeometry(new Line(pts), pts.length - 1, w.r, w.r > .02 ? 8 : 6), new THREE.MeshStandardMaterial({ color: w.color, roughness: .5 })); m.castShadow = w.r > .025; m.receiveShadow = true; m.userData.wire = id; m.visible = calm; box.add(m); wires.set(id, { m, w, sig, on: calm ? 1 : -.7 - (w.jacket ? 0 : .35) - i * .006, full: m.geometry.index.count }); });
     for (const [id, o] of wires) if (!kept.has(id)) { drop(o.m); wires.delete(id); }
     glandMesh.splice(0).forEach(drop); for (const x of L.glands) { const g = new THREE.Group(); [[.16, -3.0], [.3, -3.3]].forEach(([h, y]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, h, 8), new THREE.MeshStandardMaterial({ color: 0x141516, roughness: .9 })); m.position.set(x, y, .75); m.castShadow = true; g.add(m); }); box.add(g); glandMesh.push(g); }
     if (picked) pickPart(''); else mark(); dirty = shadows = true; words();

@@ -15,7 +15,7 @@ export const terminals = {
   ...group('battery', { '+': [.17, -1.04, 1.05], '-': [1.53, -1.04, 1.05] }),
   ...group('radio', { 'CSIO in': [.53, 1.49, .42], 'CSIO out': [.61, 1.49, .42], ANT: [.55, 2.38, .16] }),
   ...group('cell205', { CSIO: [1.34, 1.49, 1.0], ANT: [1.4, 2.63, .5] }),
-  ...group('gland', { SAAV: [-1.85, -3.2, .75], VWP: [-1.53, -3.2, .75], right: [2.12, -3.2, .75] })
+  ...group('gland', { SAAV: [-1.85, -3.2, .9], VWP: [-1.53, -3.2, .9], right: [2.12, -3.2, .7] })
 };
 const RED = 0xc5221f, BLK = 0x1b1c1e, GRN = 0x2b8f4c, WHT = 0xf1f1ec, BLU = 0x2b62b5, CLR = 0xbfc8cb, CREAM = 0xe9e2cf, GRY = 0x767d82, VWP = 0xb8262a;
 const T = terminals, up = (x, y, z = .2) => [[x, y, z], [x, 1.44, z], [x, 1.44, .6]], down = (x, y, z = .2) => up(x, y, z).reverse();
@@ -30,12 +30,12 @@ add('saa232.TX', 'logger.C2', GRN, thin, [...left('TX', -2.10, 1.29), ...up(lx('
 add('saa232.G', 'logger.G1', BLK, thin, [...left('G', -2.06, 1.24), ...up(lx('G1'), 1.24)]);
 add('saa232.12V', 'rail.12V-1 top', RED, thin, [...left('12V', -2.02, 1.1), [-.42, 1.1, .2], [-.42, .41, .2], [-.05, .41, .2], [-.05, .41, .5]]);
 // SAAV cable
-const saavEnd = [-1.85, -.74, 1.08];
-wires.push({ from: 'gland.SAAV', to: 'SAAV cable end', color: BLK, r: .036, need: 'saa232', path: [T['gland.SAAV'], [-1.85, -1.05, .75], [-1.85, -1.05, 1.08], saavEnd] });
+const saavEnd = [-1.85, -.74, 1.04];
+wires.push({ from: 'gland.SAAV', to: 'SAAV cable end', color: BLK, r: .036, need: 'saa232', path: [T['gland.SAAV'], [-1.85, -1.3, .9], saavEnd] });
 [['A', WHT], ['B', BLU], ['12', RED], ['GND', BLK], ['S', CLR]].forEach(([n, c], i) => { const t = T['saa232.' + n], x = -1.905 + i * .026; wires.push({ from: 'SAAV cable end', to: 'saa232.' + n, color: c, r: .011, need: 'saa232', path: [[x, -.76, 1.08], [x, t[1], 1.08], t] }); });
 
 // Piezometer: shield, V+, V-, T+, T-. The cable runs straight up from its gland.
-wires.push({ from: 'gland.VWP', to: 'VWP cable end', color: VWP, r: .028, need: 'avw200', path: [T['gland.VWP'], [-1.53, -1.62, .75], [-1.53, -1.62, 1.06], [-1.53, -.02, 1.06]] });
+wires.push({ from: 'gland.VWP', to: 'VWP cable end', color: VWP, r: .028, need: 'avw200', path: [T['gland.VWP'], [-1.53, -1.0, .9], [-1.53, -.02, 1.04]] });
 ['S1', '1V+', '1V-', '1T+', '1T-'].forEach((n, i) => { const t = T['avw200.' + n], x = -1.53 + (2 - i) * -.015; wires.push({ from: 'VWP cable end', to: 'avw200.' + n, color: [CLR, RED, BLK, GRN, WHT][i], r: .0105, need: 'avw200', path: [[x, -.04, 1.07], [x, t[1], 1.07], [-1.36, t[1], 1.07], t] }); });
 // AVW200 power from the logger's switched 12 V, data over RS-232
 add('avw200.12V', 'logger.SW1', RED, thin, [[-.80, -1.1585, 1.1], [-.80, -1.1585, .14], [-.80, .95, .14], ...up(lx('SW1'), .95, .14)]);
@@ -43,12 +43,12 @@ add('avw200.G', 'logger.G2', BLK, thin, [[-.755, -1.2415, 1.1], [-.755, -1.2415,
 add('avw200.RS232', 'logger.RS232', CREAM, cable, [[-1.21, -.9, 1.26], [-.6, -.9, 1.26], [-.6, -.9, .34], [-.6, 1.44, .34], [-.6, 1.44, .58]]);
 
 // Power sits together at the bottom right. Solar panel to DC IN 1, on the right of the CH201:
-wires.push({ from: 'gland.right', to: 'solar cable end', color: GRY, r: .03, need: 'charger', path: [[2.05, -3.2, .75], [2.05, -2.72, .75], [2.03, -2.72, .16], [2.03, -.55, .16]] });
-[['G1', BLK, 2.014], ['DC IN 1', RED, 2.046]].forEach(([n, c, s]) => { const t = T['charger.' + n]; wires.push({ from: 'solar cable end', to: 'charger.' + n, color: c, r: thin, need: 'charger', path: [[s, -.56, .16], [s, t[1], .16], [1.85, t[1], .16], [1.85, t[1], .86], [1.55, t[1], .86], t] }); });
+wires.push({ from: 'gland.right', to: 'solar cable end', color: GRY, r: .03, need: 'charger', path: [[2.05, -3.2, .7], [2.05, -.55, .7]] });
+[['G1', BLK, 2.034], ['DC IN 1', RED, 2.066]].forEach(([n, c, s]) => { const t = T['charger.' + n]; wires.push({ from: 'solar cable end', to: 'charger.' + n, color: c, r: thin, need: 'charger', path: [[s, -.56, .7], [s, t[1], .7], [1.55, t[1], .86], t] }); });
 // Battery cable from the BAT plug. Red goes through its fuse.
 add('charger.BAT+', 'rail.F2 top', RED, .02, [[1.49, -.72, .82], [1.25, -.72, .82], [1.25, -.72, .3], [1.25, .15, .3], [.355, .15, .3], [.355, .15, .5]]);
 add('rail.F2 bottom', 'battery.+', RED, .022, [[.355, -1.04, .5], [.355, -1.04, 1.05]]);
-add('charger.BAT-', 'battery.-', BLK, .02, [[1.57, -.8, .82], [1.53, -.8, .82], [1.53, -.8, 1.05]]);
+add('charger.BAT-', 'battery.-', BLK, .02, [[1.55, -.85, .9]]);
 // 12 V out, through its fuse, to the 12 V blocks and the logger
 const out = (n, x) => { const y = T['charger.' + n][1]; return [[1.55, y, .86], [x, y, .86], [x, y, .3]]; };
 add('charger.12V', 'rail.F1 top', RED, .017, [...out('12V', 1.26), [.215, .298, .3], [.215, .298, .5]]);
@@ -58,7 +58,7 @@ add('charger.G', 'logger.BAT-', BLK, .017, [[1.55, .386, .86], [1.25, .386, .86]
 
 // Radio, then modem, on the CS I/O cable. The CS I/O cable also powers the modem.
 add('radio.CSIO in', 'logger.CSIO', BLK, cable, [[.53, 1.49, .6], [.53, 1.4, .6], [-.16, 1.4, .6], [-.16, 1.4, .56]]);
-add('radio.CSIO out', 'cell205.CSIO', BLK, cable, [[.61, 1.49, .62], [.94, 1.49, .62], [.94, 1.49, 1.16], [1.34, 1.49, 1.16]], 'cell205');
+add('radio.CSIO out', 'cell205.CSIO', BLK, cable, [[.61, 1.49, .62], [1.34, 1.49, 1.1]], 'cell205');
 // Antenna leads: one pair along the top and down the right edge, one inside the other, clear of the corner bolt
-wires.push({ from: 'cell205.ANT', to: 'gland.right', color: BLK, r: .021, need: 'cell205', path: [T['cell205.ANT'], [1.4, 2.8, .5], [1.4, 2.8, .1], [2.2, 2.8, .1], [2.2, -2.72, .1], [2.13, -2.72, .75], [2.13, -3.2, .75]] });
-wires.push({ from: 'radio.ANT', to: 'gland.right', color: BLK, r: .021, need: 'radio', path: [T['radio.ANT'], [.55, 2.855, .16], [.55, 2.855, .1], [2.255, 2.855, .1], [2.255, -2.72, .1], [2.2, -2.72, .75], [2.2, -3.2, .75]] });
+wires.push({ from: 'cell205.ANT', to: 'gland.right', color: BLK, r: .021, need: 'cell205', path: [T['cell205.ANT'], [1.4, 2.8, .5], [2.15, 2.8, .62], [2.15, -3.2, .7]] });
+wires.push({ from: 'radio.ANT', to: 'gland.right', color: BLK, r: .021, need: 'radio', path: [T['radio.ANT'], [.55, 2.855, .16], [2.21, 2.855, .62], [2.21, -3.2, .7]] });
