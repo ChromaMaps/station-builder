@@ -168,5 +168,7 @@ export function openBuilder(onBack) {
   }
   const loop = now => { tick(now); raf = requestAnimationFrame(loop); };
   function close() { cancelAnimationFrame(raf); removeEventListener('resize', size); removeEventListener('keydown', key); root.remove(); document.body.style.overflow = ''; r.dispose(); r.forceContextLoss(); onBack?.(); }
+  // The choices scroll without a bar, so fade the last line while there is more below
+  const pickEl = $('#pick'), more = () => pickEl.classList.toggle('more', pickEl.scrollHeight - pickEl.clientHeight - pickEl.scrollTop > 6); pickEl.addEventListener('scroll', more, { passive: true }); new ResizeObserver(more).observe(pickEl); new MutationObserver(more).observe(pickEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   size(); rebuild(); if (!ws) views(true); if (self.__stop) self.__b = { set: n => { Object.assign(c, n); rebuild(); }, run: s => { for (let i = 0; i < s * 30; i++) tick(performance.now(), 1 / 30); }, show, look, pick: pickPart, spin, get plan() { return p; }, base: setBase, code, page, pack: () => pack(c) }; else raf = requestAnimationFrame(loop);
 }
